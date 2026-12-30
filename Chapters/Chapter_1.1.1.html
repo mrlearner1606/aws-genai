@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Chapter 1.1.1 – Creating Architectural Designs for GenAI Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Carbon Page and Surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Carbon Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Carbon Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Carbon Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      /* Carbon Data Series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Carbon Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Carbon Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Carbon Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared Semantic & Focus Tokens */
+      --positive: #198038;
+      --warning: #8e6a00;
+      --focus: #0f62fe;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.125rem, 1.35rem + 2.6vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1260px;
+      margin: 0 auto;
+      overflow: hidden;
+      align-items: start;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .doc-header {
+      position: relative;
+      border-bottom: var(--rule);
+      background-color: var(--background);
+      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+    }
+
+    .doc-header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.18;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .headline strong {
+      font-weight: 600;
+    }
+
+    .doc-title {
+      font-size: var(--display-size);
+      margin-top: var(--space-sm);
+      max-width: 24ch;
+    }
+
+    .doc-source {
+      margin-top: var(--space-md);
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    .header-meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(110px, auto));
+      gap: var(--space-xs);
+    }
+
+    .meta-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--indicator);
+    }
+
+    .meta-tile-val {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.375rem;
+      color: var(--on-surface);
+      line-height: 1.25;
+      margin-top: var(--space-xs);
+    }
+
+    /* Chapter Audio Player (top right of header) */
+    .audio-player {
+      position: absolute;
+      top: var(--space-md);
+      right: var(--space-lg);
+      width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      background-color: var(--surface-container);
+      border-top: var(--indicator);
+      padding: var(--space-sm) var(--space-md) var(--space-md);
+      z-index: 1;
+    }
+
+    .audio-player .label {
+      margin: 0;
+    }
+
+    .audio-player audio {
+      width: 100%;
+      height: 40px;
+    }
+
+    .audio-speed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .audio-speed {
+      height: 32px;
+      min-width: 110px;
+      padding: 0 var(--space-sm);
+      cursor: pointer;
+    }
+
+    /* Side Navigation */
+    .side-nav {
+      position: sticky;
+      top: var(--space-lg);
+      background-color: var(--surface-container);
+      padding: var(--space-md) 0;
+      border-top: var(--indicator);
+    }
+
+    .side-nav-title {
+      padding: 0 var(--space-md) var(--space-sm);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-xs);
+    }
+
+    .side-nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .side-nav-link {
+      display: block;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-size: 0.875rem;
+      line-height: 1.35;
+      border-left: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .side-nav-link:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .side-nav-link.is-active {
+      border-left: var(--indicator);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .side-nav-sub {
+      padding-left: var(--space-lg);
+      font-size: 0.8125rem;
+    }
+
+    /* Mobile Quick Nav */
+    .mobile-toc {
+      display: none;
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+    }
+
+    .mobile-toc-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+
+    .mobile-toc-links a {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      background-color: var(--background);
+      padding: var(--space-xs) var(--space-sm);
+      text-decoration: none;
+      border: var(--rule);
+    }
+
+    /* Main Content Column */
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+
+    .study-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      scroll-margin-top: var(--space-lg);
+    }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .section-head h2 {
+      font-size: var(--headline-size);
+    }
+
+    .sub-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+      scroll-margin-top: var(--space-lg);
+    }
+
+    .sub-head {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0;
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--rule);
+    }
+
+    .prose {
+      max-width: 68ch;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .prose-list {
+      max-width: 68ch;
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .prose-list ul {
+      margin-top: var(--space-xs);
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Flat Gray Layers */
+    .layer {
+      background-color: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+
+    .layer .layer {
+      background-color: var(--surface-container-high);
+    }
+
+    .callout-strip {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      max-width: 68ch;
+    }
+
+    /* Tables (Carbon spec) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+
+    .carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+
+    .carbon-table thead th {
+      background-color: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+
+    .carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+
+    .carbon-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+
+    .carbon-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .carbon-table td:first-child {
+      font-weight: 600;
+      width: 30%;
+      min-width: 180px;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    /* Visual Diagram Frames */
+    .diagram-card {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      border-top: var(--indicator);
+    }
+
+    .diagram-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .diagram-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 0;
+    }
+
+    .diagram-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .diagram-stage {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+
+    .diagram-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 620px;
+    }
+
+    .diagram-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .diagram-readout {
+      background-color: var(--surface-container-high);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      border-left: 2px solid var(--primary);
+    }
+
+    /* Carbon Buttons & Tabs */
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-ghost {
+      background-color: var(--background);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn-ghost.is-selected {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-high);
+    }
+
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Filter Input Bar */
+    .filter-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .carbon-input {
+      height: 40px;
+      background-color: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      border-radius: 0;
+    }
+
+    /* Exam Traps List */
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .rule-item {
+      background-color: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+      border-left: 3px solid var(--primary);
+    }
+
+    .rule-item.is-trap {
+      border-left-color: var(--error);
+    }
+
+    .rule-icon {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      color: var(--primary);
+    }
+
+    .rule-item.is-trap .rule-icon {
+      color: var(--error);
+    }
+
+    /* Quick Self-Check Cards */
+    .qa-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+    }
+
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .qa-card {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-top: 2px solid var(--outline-variant);
+    }
+
+    .qa-card.is-checked {
+      border-top-color: var(--tertiary);
+    }
+
+    .qa-question {
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .qa-answer {
+      margin: 0;
+      color: var(--on-surface);
+      padding-top: var(--space-xs);
+      border-top: var(--rule);
+    }
+
+    .qa-answer.is-hidden {
+      filter: blur(5px);
+      user-select: none;
+    }
+
+    .qa-card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: auto;
+      padding-top: var(--space-xs);
+    }
+
+    /* SVG Interactive States */
+    .svg-node {
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .svg-dimmed {
+      opacity: 0.24;
+    }
+    .svg-hidden {
+      opacity: 0.14;
+    }
+
+    /* Card Grid for Three Core Services */
+    .trio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .trio-card {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-top: var(--indicator);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .trio-card h4 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .trio-card p {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    /* Footer */
+    .doc-footer {
+      border-top: var(--rule);
+      padding: var(--space-lg);
+      max-width: 1260px;
+      margin: 0 auto;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 960px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+      }
+      .side-nav {
+        display: none;
+      }
+      .mobile-toc {
+        display: block;
+      }
+      .doc-header-inner {
+        grid-template-columns: 1fr;
+      }
+      .audio-player {
+        position: static;
+        width: 100%;
+        margin-bottom: var(--space-lg);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+      }
+      aside {
+        display: none;
+      }
+      .doc-header {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .header-meta-strip {
+        grid-template-columns: 1fr;
+      }
+      .filter-toolbar {
+        grid-template-columns: 1fr;
+      }
+      .diagram-svg {
+        min-width: 560px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="doc-header">
+    <aside class="audio-player" aria-label="Chapter 1.1.1 audio">
+      <p class="label">Chapter 1.1.1 audio</p>
+      <audio id="chapter-audio" controls preload="metadata" src="Chapter_1.1.1.mp3">
+        Your browser does not support the audio element.
+      </audio>
+      <div class="audio-speed-row">
+        <label class="field-label" for="playback-speed">Playback speed</label>
+        <select id="playback-speed" class="carbon-input audio-speed">
+          <option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1× (normal)</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+          <option value="1.75">1.75×</option>
+          <option value="2">2×</option>
+        </select>
+      </div>
+    </aside>
+    <div class="doc-header-inner">
+      <div>
+        <p class="label">AWS Certified Generative AI Developer Professional (AIP-C01) · Exam Notes</p>
+        <h1 class="headline doc-title"><strong>Chapter 1.1.1</strong> – Creating Architectural Designs for GenAI Solutions</h1>
+        <p class="doc-source">Source: <em>AWS Certified Generative AI Developer Professional (AIP-C01) Study Guide</em> – Tutorials Dojo, Chapter 1.1.1, pages 51–59.</p>
+      </div>
+      <div class="header-meta-strip" aria-label="Chapter scope summary">
+        <div class="meta-tile">
+          <p class="label">Patterns</p>
+          <div class="meta-tile-val">05</div>
+        </div>
+        <div class="meta-tile">
+          <p class="label">AWS Services</p>
+          <div class="meta-tile-val">18</div>
+        </div>
+        <div class="meta-tile">
+          <p class="label">Self-Check</p>
+          <div class="meta-tile-val">08</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-toc" aria-label="Quick section navigation">
+    <p class="label">Jump to section</p>
+    <div class="mobile-toc-links">
+      <a href="#big-idea">Big idea</a>
+      <a href="#core-concepts">Core concepts</a>
+      <a href="#deep-dives">Deep dives</a>
+      <a href="#services-list">Services / tools list</a>
+      <a href="#use-cases">Use cases</a>
+      <a href="#exam-traps">Exam traps &amp; decision rules</a>
+      <a href="#quick-self-check">Quick self-check</a>
+    </div>
+  </nav>
+
+  <div class="page-grid">
+    <aside aria-label="Chapter sections">
+      <nav class="side-nav">
+        <p class="label side-nav-title">Chapter 1.1.1 Index</p>
+        <ul class="side-nav-list">
+          <li><a class="side-nav-link is-active" href="#big-idea">Big idea</a></li>
+          <li><a class="side-nav-link" href="#core-concepts">Core concepts</a></li>
+          <li><a class="side-nav-link side-nav-sub" href="#discovery-questions">Discovery questions</a></li>
+          <li><a class="side-nav-link side-nav-sub" href="#constraints-checklist">Constraints checklist</a></li>
+          <li><a class="side-nav-link side-nav-sub" href="#five-patterns">Five GenAI patterns</a></li>
+          <li><a class="side-nav-link side-nav-sub" href="#integration-choices">Integration &amp; deployment</a></li>
+          <li><a class="side-nav-link" href="#deep-dives">Deep dives</a></li>
+          <li><a class="side-nav-link side-nav-sub" href="#direct-fm-arch">Direct FM API architecture</a></li>
+          <li><a class="side-nav-link side-nav-sub" href="#rag-arch">RAG architecture</a></li>
+          <li><a class="side-nav-link side-nav-sub" href="#key-service-roles">Key service roles</a></li>
+          <li><a class="side-nav-link side-nav-sub" href="#worked-example">Worked example: HR assistant</a></li>
+          <li><a class="side-nav-link side-nav-sub" href="#core-services-trio">Bedrock, API GW, CloudWatch</a></li>
+          <li><a class="side-nav-link" href="#services-list">Services / tools list</a></li>
+          <li><a class="side-nav-link" href="#use-cases">Use cases</a></li>
+          <li><a class="side-nav-link" href="#exam-traps">Exam traps &amp; decision rules</a></li>
+          <li><a class="side-nav-link" href="#quick-self-check">Quick self-check</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-column">
+
+      <!-- SECTION 1: BIG IDEA -->
+      <section id="big-idea" class="study-section">
+        <div class="section-head">
+          <p class="label">01 · Architectural Starting Point</p>
+          <h2 class="headline"><strong>Big idea</strong></h2>
+        </div>
+
+        <p class="prose">A good GenAI design starts from the <strong>problem</strong>, not from the model catalog. Match three things:</p>
+
+        <ol class="prose-list">
+          <li>The <strong>business problem</strong> (who are the users, what do they do, what is success).</li>
+          <li>The <strong>constraints</strong> (latency, data type, security and compliance, Region, cost).</li>
+          <li>The <strong>right GenAI pattern and AWS services</strong>.</li>
+        </ol>
+
+        <div class="callout-strip">
+          <p class="prose">Mental model: <strong>Problem → Constraints → Pattern → Services</strong>. The exam tests whether you can map a scenario to the right pattern and architecture, not just list services.</p>
+        </div>
+
+        <!-- Visual 1: Mental Model Diagram -->
+        <figure class="diagram-card">
+          <div class="diagram-header">
+            <div>
+              <p class="label">Figure 1 · Interactive Mental Model</p>
+              <h3 class="diagram-title">Problem → Constraints → Pattern → Services</h3>
+            </div>
+            <div class="diagram-controls" role="group" aria-label="Select mental model stage">
+              <button type="button" class="btn btn-ghost is-selected" id="mm-btn-0" onclick="selectMentalStage(0)">1. Problem</button>
+              <button type="button" class="btn btn-ghost" id="mm-btn-1" onclick="selectMentalStage(1)">2. Constraints</button>
+              <button type="button" class="btn btn-ghost" id="mm-btn-2" onclick="selectMentalStage(2)">3. Pattern</button>
+              <button type="button" class="btn btn-ghost" id="mm-btn-3" onclick="selectMentalStage(3)">4. Services</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg class="diagram-svg" viewBox="0 0 880 170" role="img" aria-label="Four-stage architectural mental model from business problem to AWS services">
+              <defs>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+                </marker>
+                <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-context)"/>
+                </marker>
+              </defs>
+
+              <!-- Stage 1 -->
+              <g class="svg-node" id="mm-node-0" onclick="selectMentalStage(0)">
+                <rect x="12" y="20" width="185" height="122" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+                <rect x="12" y="20" width="185" height="28" fill="var(--primary)"/>
+                <text x="24" y="39" font-family="var(--font-label)" font-size="11" fill="var(--on-primary)" letter-spacing="0.08em">01 · BUSINESS PROBLEM</text>
+                <text x="24" y="72" font-family="var(--font-headline)" font-weight="600" font-size="14" fill="var(--on-surface)">Who, What, Success</text>
+                <text x="24" y="94" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Users &amp; workflows</text>
+                <text x="24" y="112" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Target KPIs &amp; CSAT</text>
+                <text x="24" y="130" font-family="var(--font-label)" font-size="10" fill="var(--on-surface)">START HERE</text>
+              </g>
+
+              <line x1="197" y1="81" x2="233" y2="81" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+              <!-- Stage 2 -->
+              <g class="svg-node" id="mm-node-1" onclick="selectMentalStage(1)">
+                <rect x="237" y="20" width="185" height="122" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+                <rect x="237" y="20" width="185" height="28" fill="var(--on-surface)"/>
+                <text x="249" y="39" font-family="var(--font-label)" font-size="11" fill="var(--background)" letter-spacing="0.08em">02 · CONSTRAINTS</text>
+                <text x="249" y="72" font-family="var(--font-headline)" font-weight="600" font-size="14" fill="var(--on-surface)">Boundaries &amp; SLAs</text>
+                <text x="249" y="94" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Latency &amp; data types</text>
+                <text x="249" y="112" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Security, Region, cost</text>
+                <text x="249" y="130" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">5 CHECKLIST AXES</text>
+              </g>
+
+              <line x1="422" y1="81" x2="458" y2="81" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+              <!-- Stage 3 -->
+              <g class="svg-node" id="mm-node-2" onclick="selectMentalStage(2)">
+                <rect x="462" y="20" width="185" height="122" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+                <rect x="462" y="20" width="185" height="28" fill="var(--data-2)"/>
+                <text x="474" y="39" font-family="var(--font-label)" font-size="11" fill="var(--background)" letter-spacing="0.08em">03 · GENAI PATTERN</text>
+                <text x="474" y="72" font-family="var(--font-headline)" font-weight="600" font-size="14" fill="var(--on-surface)">Architecture Shape</text>
+                <text x="474" y="94" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Direct FM · RAG · Agent</text>
+                <text x="474" y="112" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Multimodal · Batch</text>
+                <text x="474" y="130" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">5 CORE PATTERNS</text>
+              </g>
+
+              <line x1="647" y1="81" x2="683" y2="81" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+              <!-- Stage 4 -->
+              <g class="svg-node" id="mm-node-3" onclick="selectMentalStage(3)">
+                <rect x="687" y="20" width="181" height="122" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+                <rect x="687" y="20" width="181" height="28" fill="var(--data-3)"/>
+                <text x="699" y="39" font-family="var(--font-label)" font-size="11" fill="var(--background)" letter-spacing="0.08em">04 · AWS SERVICES</text>
+                <text x="699" y="72" font-family="var(--font-headline)" font-weight="600" font-size="14" fill="var(--on-surface)">Managed Stack</text>
+                <text x="699" y="94" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Bedrock, API GW, Lambda</text>
+                <text x="699" y="112" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">S3, Vector DB, CloudTrail</text>
+                <text x="699" y="130" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">RIGHT-SIZED TOOLS</text>
+              </g>
+            </svg>
+          </div>
+          <div class="diagram-readout" id="mm-readout">
+            <strong>Stage 1 — Business problem:</strong> Clarify who the users are, what they are trying to do, and what measurable outcome defines success before evaluating any FM.
+          </div>
+        </figure>
+      </section>
+
+      <!-- SECTION 2: CORE CONCEPTS -->
+      <section id="core-concepts" class="study-section">
+        <div class="section-head">
+          <p class="label">02 · Discovery, Constraints, Patterns &amp; Integration</p>
+          <h2 class="headline"><strong>Core concepts</strong></h2>
+        </div>
+
+        <!-- 2.1 Discovery questions before design -->
+        <div id="discovery-questions" class="sub-block">
+          <h3 class="sub-head">Discovery questions before design</h3>
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th scope="col">Question</th>
+                  <th scope="col">What to clarify</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Who are the users?</td>
+                  <td>Employees, external customers, developers, analysts, or system-to-system integration</td>
+                </tr>
+                <tr>
+                  <td>What are they trying to do?</td>
+                  <td>Q&amp;A over internal docs, summarize reports, generate content, classify, natural-language chat</td>
+                </tr>
+                <tr>
+                  <td>What are the success metrics?</td>
+                  <td>Lower handle time, higher CSAT, search accuracy, fewer manual tasks, lower cost per transaction</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Visual 2: Discovery Mapping Flow -->
+          <figure class="diagram-card">
+            <div class="diagram-header">
+              <div>
+                <p class="label">Figure 2 · Pre-Design Discovery</p>
+                <h4 class="diagram-title">Aligning User Personas, Tasks, and Measurable Outcomes</h4>
+              </div>
+            </div>
+            <div class="diagram-stage">
+              <svg class="diagram-svg" viewBox="0 0 880 215" role="img" aria-label="Discovery mapping diagram connecting users, tasks, and success metrics">
+                <!-- Column Headers -->
+                <text x="16" y="22" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" letter-spacing="0.08em">1. WHO ARE THE USERS?</text>
+                <text x="316" y="22" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" letter-spacing="0.08em">2. WHAT ARE THEY TRYING TO DO?</text>
+                <text x="616" y="22" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" letter-spacing="0.08em">3. WHAT IS SUCCESS?</text>
+
+                <!-- Col 1 items -->
+                <rect x="16" y="36" width="240" height="30" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                <text x="28" y="56" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">Employees</text>
+                <rect x="16" y="72" width="240" height="30" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                <text x="28" y="92" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">External customers</text>
+                <rect x="16" y="108" width="240" height="30" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                <text x="28" y="128" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">Developers &amp; analysts</text>
+                <rect x="16" y="144" width="240" height="30" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                <text x="28" y="164" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">System-to-system integration</text>
+
+                <!-- Connectors 1->2 -->
+                <path d="M 256 51 L 316 51 M 256 87 L 316 159 M 256 123 L 316 87 M 256 159 L 316 123" stroke="var(--data-1)" stroke-width="1.5" fill="none" opacity="0.65"/>
+
+                <!-- Col 2 items -->
+                <rect x="316" y="36" width="240" height="30" fill="var(--primary-container)" stroke="var(--primary)"/>
+                <text x="328" y="56" font-family="var(--font-body)" font-size="12.5" fill="var(--on-primary-container)">Q&amp;A over internal docs</text>
+                <rect x="316" y="72" width="240" height="30" fill="var(--primary-container)" stroke="var(--primary)"/>
+                <text x="328" y="92" font-family="var(--font-body)" font-size="12.5" fill="var(--on-primary-container)">Summarize reports / generate</text>
+                <rect x="316" y="108" width="240" height="30" fill="var(--primary-container)" stroke="var(--primary)"/>
+                <text x="328" y="128" font-family="var(--font-body)" font-size="12.5" fill="var(--on-primary-container)">Classify content</text>
+                <rect x="316" y="144" width="240" height="30" fill="var(--primary-container)" stroke="var(--primary)"/>
+                <text x="328" y="164" font-family="var(--font-body)" font-size="12.5" fill="var(--on-primary-container)">Natural-language chat</text>
+
+                <!-- Connectors 2->3 -->
+                <path d="M 556 51 L 616 87 M 556 87 L 616 123 M 556 123 L 616 159 M 556 159 L 616 51" stroke="var(--data-3)" stroke-width="1.5" fill="none" opacity="0.65"/>
+
+                <!-- Col 3 items -->
+                <rect x="616" y="36" width="248" height="30" fill="var(--surface-container)" stroke="var(--data-3)"/>
+                <text x="628" y="56" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">Lower handle time &amp; higher CSAT</text>
+                <rect x="616" y="72" width="248" height="30" fill="var(--surface-container)" stroke="var(--data-3)"/>
+                <text x="628" y="92" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">Search accuracy</text>
+                <rect x="616" y="108" width="248" height="30" fill="var(--surface-container)" stroke="var(--data-3)"/>
+                <text x="628" y="128" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">Fewer manual tasks</text>
+                <rect x="616" y="144" width="248" height="30" fill="var(--surface-container)" stroke="var(--data-3)"/>
+                <text x="628" y="164" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">Lower cost per transaction</text>
+
+                <text x="16" y="200" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">DISCOVERY RULE: DEFINE USERS + INTENT + METRIC BEFORE CHOOSING ANY FOUNDATION MODEL</text>
+              </svg>
+            </div>
+          </figure>
+        </div>
+
+        <!-- 2.2 Constraints checklist -->
+        <div id="constraints-checklist" class="sub-block">
+          <h3 class="sub-head">Constraints checklist</h3>
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th scope="col">Constraint</th>
+                  <th scope="col">Key question</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Latency</td>
+                  <td>Near real-time chat vs. batch (nightly summarization)?</td>
+                </tr>
+                <tr>
+                  <td>Data</td>
+                  <td>Text, PDFs, structured records, images, audio? Public or confidential?</td>
+                </tr>
+                <tr>
+                  <td>Security and compliance</td>
+                  <td>Internal-only? PII, financial, healthcare data?</td>
+                </tr>
+                <tr>
+                  <td>Regions and availability</td>
+                  <td>Restriction to one Region? Need HA or cross-Region resilience?</td>
+                </tr>
+                <tr>
+                  <td>Cost</td>
+                  <td>Small experiment budget vs. high-volume system where every token matters?</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Visual 3: Constraints Spectrum SVG -->
+          <figure class="diagram-card">
+            <div class="diagram-header">
+              <div>
+                <p class="label">Figure 3 · Architectural Constraints Spectrum</p>
+                <h4 class="diagram-title">Five Constraints That Narrow Your Pattern &amp; AWS Stack</h4>
+              </div>
+            </div>
+            <div class="diagram-stage">
+              <svg class="diagram-svg" viewBox="0 0 880 230" role="img" aria-label="Five architectural constraint spectrum bars">
+                <!-- Row 1: Latency -->
+                <text x="16" y="34" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-surface)">Latency</text>
+                <rect x="200" y="18" width="320" height="26" fill="var(--primary-container)"/>
+                <text x="212" y="35" font-family="var(--font-label)" font-size="11" fill="var(--on-primary-container)">NEAR REAL-TIME CHAT (API GW + LAMBDA)</text>
+                <rect x="526" y="18" width="338" height="26" fill="var(--surface-container-high)"/>
+                <text x="538" y="35" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">NIGHTLY BATCH (SQS + STEP FUNCTIONS)</text>
+
+                <!-- Row 2: Data -->
+                <text x="16" y="76" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-surface)">Data</text>
+                <rect x="200" y="60" width="215" height="26" fill="var(--surface-container)"/>
+                <text x="212" y="77" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">TEXT / PDFs / STRUCTURED</text>
+                <rect x="421" y="60" width="215" height="26" fill="var(--primary-container)"/>
+                <text x="433" y="77" font-family="var(--font-label)" font-size="11" fill="var(--on-primary-container)">IMAGES / AUDIO (MULTIMODAL)</text>
+                <rect x="642" y="60" width="222" height="26" fill="var(--surface-container-high)"/>
+                <text x="654" y="77" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">PUBLIC vs. CONFIDENTIAL</text>
+
+                <!-- Row 3: Security & Compliance -->
+                <text x="16" y="118" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-surface)">Security &amp; compliance</text>
+                <rect x="200" y="102" width="320" height="26" fill="var(--surface-container)"/>
+                <text x="212" y="119" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">INTERNAL-ONLY (COGNITO + PRIVATE API)</text>
+                <rect x="526" y="102" width="338" height="26" fill="var(--error-container)" stroke="var(--error)" stroke-width="1"/>
+                <text x="538" y="119" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">PII / FINANCIAL / HEALTHCARE (KMS + AUDIT)</text>
+
+                <!-- Row 4: Regions & Availability -->
+                <text x="16" y="160" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-surface)">Regions &amp; availability</text>
+                <rect x="200" y="144" width="320" height="26" fill="var(--surface-container)"/>
+                <text x="212" y="161" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">SINGLE-REGION RESTRICTION</text>
+                <rect x="526" y="144" width="338" height="26" fill="var(--primary-container)"/>
+                <text x="538" y="161" font-family="var(--font-label)" font-size="11" fill="var(--on-primary-container)">HA / CROSS-REGION RESILIENCE</text>
+
+                <!-- Row 5: Cost -->
+                <text x="16" y="202" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-surface)">Cost</text>
+                <rect x="200" y="186" width="320" height="26" fill="var(--surface-container)"/>
+                <text x="212" y="203" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">SMALL EXPERIMENT BUDGET</text>
+                <rect x="526" y="186" width="338" height="26" fill="var(--surface-container-high)"/>
+                <text x="538" y="203" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">HIGH-VOLUME (EVERY TOKEN MATTERS)</text>
+              </svg>
+            </div>
+          </figure>
+        </div>
+
+        <!-- 2.3 The five GenAI patterns to recognize -->
+        <div id="five-patterns" class="sub-block">
+          <h3 class="sub-head">The five GenAI patterns to recognize</h3>
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th scope="col">Pattern</th>
+                  <th scope="col">What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Direct FM invocation</td>
+                  <td>App calls a foundation model with a prompt, no external retrieval</td>
+                </tr>
+                <tr>
+                  <td>Retrieval-Augmented Generation (RAG)</td>
+                  <td>Retrieves relevant chunks from your data (e.g., S3 + vector store) and injects them into the prompt</td>
+                </tr>
+                <tr>
+                  <td>Agent / tool-calling</td>
+                  <td>Model can call APIs, databases, or tools to act or gather more data</td>
+                </tr>
+                <tr>
+                  <td>Multimodal</td>
+                  <td>Works with more than one modality (e.g., text + images, text + audio)</td>
+                </tr>
+                <tr>
+                  <td>Batch processing</td>
+                  <td>Processes large volumes asynchronously, often via scheduled or event-driven pipelines</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Visual 4: Interactive Five GenAI Patterns Comparison -->
+          <figure class="diagram-card">
+            <div class="diagram-header">
+              <div>
+                <p class="label">Figure 4 · Pattern Topologies</p>
+                <h4 class="diagram-title">Visual Comparison of the Five Core GenAI Patterns</h4>
+              </div>
+              <div class="diagram-controls" role="group" aria-label="Highlight a GenAI pattern">
+                <button type="button" class="btn btn-ghost is-selected" id="pat-btn-all" onclick="selectPattern('all')">All 5</button>
+                <button type="button" class="btn btn-ghost" id="pat-btn-0" onclick="selectPattern(0)">Direct FM</button>
+                <button type="button" class="btn btn-ghost" id="pat-btn-1" onclick="selectPattern(1)">RAG</button>
+                <button type="button" class="btn btn-ghost" id="pat-btn-2" onclick="selectPattern(2)">Agent</button>
+                <button type="button" class="btn btn-ghost" id="pat-btn-3" onclick="selectPattern(3)">Multimodal</button>
+                <button type="button" class="btn btn-ghost" id="pat-btn-4" onclick="selectPattern(4)">Batch</button>
+              </div>
+            </div>
+            <div class="diagram-stage">
+              <svg class="diagram-svg" viewBox="0 0 880 330" role="img" aria-label="Five GenAI architectural patterns flow comparison">
+                <!-- Pattern 1: Direct FM -->
+                <g class="svg-node" id="pat-row-0" onclick="selectPattern(0)">
+                  <rect x="12" y="10" width="856" height="54" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                  <rect x="12" y="10" width="4" height="54" fill="var(--data-1)"/>
+                  <text x="28" y="42" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-surface)">1. Direct FM</text>
+                  <rect x="210" y="21" width="120" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                  <text x="270" y="41" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">PROMPT</text>
+                  <line x1="330" y1="37" x2="395" y2="37" stroke="var(--data-1)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                  <rect x="400" y="21" width="170" height="32" fill="var(--primary-container)" stroke="var(--data-1)"/>
+                  <text x="485" y="41" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-primary-container)">FOUNDATION MODEL</text>
+                  <line x1="570" y1="37" x2="635" y2="37" stroke="var(--data-1)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                  <rect x="640" y="21" width="210" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                  <text x="745" y="41" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">OUTPUT (NO RETRIEVAL)</text>
+                </g>
+
+                <!-- Pattern 2: RAG -->
+                <g class="svg-node" id="pat-row-1" onclick="selectPattern(1)">
+                  <rect x="12" y="74" width="856" height="54" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                  <rect x="12" y="74" width="4" height="54" fill="var(--data-2)"/>
+                  <text x="28" y="106" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-surface)">2. RAG</text>
+                  <rect x="210" y="85" width="130" height="32" fill="var(--background)" stroke="var(--data-2)"/>
+                  <text x="275" y="105" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">S3 + VECTOR DB</text>
+                  <line x1="340" y1="101" x2="378" y2="101" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <rect x="383" y="85" width="165" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                  <text x="465" y="105" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">CHUNKS + PROMPT</text>
+                  <line x1="548" y1="101" x2="586" y2="101" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <rect x="591" y="85" width="120" height="32" fill="var(--primary-container)" stroke="var(--data-1)"/>
+                  <text x="651" y="105" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-primary-container)">BEDROCK FM</text>
+                  <line x1="711" y1="101" x2="742" y2="101" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <rect x="747" y="85" width="103" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                  <text x="798" y="105" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">GROUNDED</text>
+                </g>
+
+                <!-- Pattern 3: Agent / Tool-Calling -->
+                <g class="svg-node" id="pat-row-2" onclick="selectPattern(2)">
+                  <rect x="12" y="138" width="856" height="54" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                  <rect x="12" y="138" width="4" height="54" fill="var(--data-3)"/>
+                  <text x="28" y="170" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-surface)">3. Agent / tools</text>
+                  <rect x="210" y="149" width="130" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                  <text x="275" y="169" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">GOAL / TASK</text>
+                  <line x1="340" y1="165" x2="386" y2="165" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <rect x="391" y="149" width="150" height="32" fill="var(--primary-container)" stroke="var(--data-1)"/>
+                  <text x="466" y="169" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-primary-container)">REASONING FM</text>
+                  <line x1="541" y1="159" x2="594" y2="159" stroke="var(--data-3)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <line x1="594" y1="171" x2="541" y2="171" stroke="var(--data-3)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <rect x="599" y="149" width="251" height="32" fill="var(--background)" stroke="var(--data-3)"/>
+                  <text x="724" y="169" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">APIs · DATABASES · TOOLS</text>
+                </g>
+
+                <!-- Pattern 4: Multimodal -->
+                <g class="svg-node" id="pat-row-3" onclick="selectPattern(3)">
+                  <rect x="12" y="202" width="856" height="54" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                  <rect x="12" y="202" width="4" height="54" fill="var(--data-4)"/>
+                  <text x="28" y="234" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-surface)">4. Multimodal</text>
+                  <rect x="210" y="213" width="180" height="32" fill="var(--background)" stroke="var(--data-4)"/>
+                  <text x="300" y="233" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">TEXT + IMAGES / AUDIO</text>
+                  <line x1="390" y1="229" x2="445" y2="229" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <rect x="450" y="213" width="180" height="32" fill="var(--primary-container)" stroke="var(--data-1)"/>
+                  <text x="540" y="233" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-primary-container)">MULTIMODAL FM</text>
+                  <line x1="630" y1="229" x2="685" y2="229" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <rect x="690" y="213" width="160" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                  <text x="770" y="233" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">UNIFIED OUTPUT</text>
+                </g>
+
+                <!-- Pattern 5: Batch processing -->
+                <g class="svg-node" id="pat-row-4" onclick="selectPattern(4)">
+                  <rect x="12" y="266" width="856" height="54" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                  <rect x="12" y="266" width="4" height="54" fill="var(--on-surface)"/>
+                  <text x="28" y="298" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-surface)">5. Batch processing</text>
+                  <rect x="210" y="277" width="165" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                  <text x="292" y="297" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">SCHEDULE / EVENT</text>
+                  <line x1="375" y1="293" x2="418" y2="293" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <rect x="423" y="277" width="185" height="32" fill="var(--background)" stroke="var(--on-surface)"/>
+                  <text x="515" y="297" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">ASYNC PIPELINE + FM</text>
+                  <line x1="608" y1="293" x2="651" y2="293" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <rect x="656" y="277" width="194" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                  <text x="753" y="297" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">HIGH-VOLUME OUTPUT</text>
+                </g>
+              </svg>
+            </div>
+            <div class="diagram-readout" id="pat-readout">
+              <strong>All 5 patterns:</strong> Click any pattern row or button above to isolate its pipeline and see when the exam expects it.
+            </div>
+          </figure>
+        </div>
+
+        <!-- 2.4 Integration and deployment choices -->
+        <div id="integration-choices" class="sub-block">
+          <h3 class="sub-head">Integration and deployment choices</h3>
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th scope="col">Choice</th>
+                  <th scope="col">Options</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>API style</td>
+                  <td>Sync: API Gateway + Lambda. Async: Amazon SQS + AWS Step Functions</td>
+                </tr>
+                <tr>
+                  <td>Compute</td>
+                  <td>Serverless vs. containers vs. SageMaker endpoints</td>
+                </tr>
+                <tr>
+                  <td>Geography</td>
+                  <td>Single-Region vs. multi-Region</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Visual 5: Sync vs Async + Compute + Geography -->
+          <figure class="diagram-card">
+            <div class="diagram-header">
+              <div>
+                <p class="label">Figure 5 · Integration &amp; Deployment Topology</p>
+                <h4 class="diagram-title">API Style, Compute Layer, and Geographic Footprint</h4>
+              </div>
+            </div>
+            <div class="diagram-stage">
+              <svg class="diagram-svg" viewBox="0 0 880 220" role="img" aria-label="Comparison of synchronous and asynchronous API styles, compute tiers, and geographic options">
+                <!-- Left Panel: Sync vs Async -->
+                <rect x="12" y="12" width="430" height="196" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                <text x="28" y="34" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" letter-spacing="0.08em">API STYLE</text>
+
+                <!-- Sync -->
+                <text x="28" y="64" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--primary)">Sync (Near real-time)</text>
+                <rect x="28" y="76" width="120" height="32" fill="var(--background)" stroke="var(--primary)"/>
+                <text x="88" y="96" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">API GATEWAY</text>
+                <line x1="148" y1="92" x2="184" y2="92" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                <rect x="188" y="76" width="100" height="32" fill="var(--primary-container)" stroke="var(--primary)"/>
+                <text x="238" y="96" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-primary-container)">LAMBDA</text>
+                <line x1="288" y1="92" x2="324" y2="92" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                <rect x="328" y="76" width="98" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                <text x="377" y="96" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">BEDROCK</text>
+
+                <!-- Async -->
+                <text x="28" y="138" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--data-2)">Async (Long / multi-step)</text>
+                <rect x="28" y="150" width="120" height="32" fill="var(--background)" stroke="var(--data-2)"/>
+                <text x="88" y="170" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">AMAZON SQS</text>
+                <line x1="148" y1="166" x2="184" y2="166" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                <rect x="188" y="150" width="136" height="32" fill="var(--background)" stroke="var(--data-2)"/>
+                <text x="256" y="170" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">STEP FUNCTIONS</text>
+                <line x1="324" y1="166" x2="354" y2="166" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                <rect x="358" y="150" width="68" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                <text x="392" y="170" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">WORK</text>
+
+                <!-- Middle Panel: Compute -->
+                <rect x="456" y="12" width="210" height="196" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                <text x="472" y="34" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" letter-spacing="0.08em">COMPUTE</text>
+                <rect x="472" y="54" width="178" height="38" fill="var(--background)" stroke="var(--primary)"/>
+                <text x="484" y="77" font-family="var(--font-body)" font-weight="600" font-size="12.5" fill="var(--on-surface)">Serverless (Lambda)</text>
+                <rect x="472" y="102" width="178" height="38" fill="var(--background)" stroke="var(--outline-variant)"/>
+                <text x="484" y="125" font-family="var(--font-body)" font-weight="600" font-size="12.5" fill="var(--on-surface)">Containers</text>
+                <rect x="472" y="150" width="178" height="38" fill="var(--background)" stroke="var(--outline-variant)"/>
+                <text x="484" y="173" font-family="var(--font-body)" font-weight="600" font-size="12.5" fill="var(--on-surface)">SageMaker endpoints</text>
+
+                <!-- Right Panel: Geography -->
+                <rect x="680" y="12" width="188" height="196" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                <text x="696" y="34" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" letter-spacing="0.08em">GEOGRAPHY</text>
+                <rect x="696" y="54" width="156" height="60" fill="var(--background)" stroke="var(--outline-variant)"/>
+                <text x="708" y="78" font-family="var(--font-body)" font-weight="600" font-size="12.5" fill="var(--on-surface)">Single-Region</text>
+                <text x="708" y="98" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface-variant)">Data residency / lower cost</text>
+                <rect x="696" y="128" width="156" height="60" fill="var(--primary-container)" stroke="var(--primary)"/>
+                <text x="708" y="152" font-family="var(--font-body)" font-weight="600" font-size="12.5" fill="var(--on-primary-container)">Multi-Region</text>
+                <text x="708" y="172" font-family="var(--font-body)" font-size="11.5" fill="var(--on-primary-container)">HA &amp; resilience</text>
+              </svg>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SECTION 3: DEEP DIVES -->
+      <section id="deep-dives" class="study-section">
+        <div class="section-head">
+          <p class="label">03 · Reference Architectures &amp; Core Services</p>
+          <h2 class="headline"><strong>Deep dives</strong></h2>
+        </div>
+
+        <!-- 3.1 Direct Foundation Model API architecture -->
+        <div id="direct-fm-arch" class="sub-block">
+          <h3 class="sub-head">Direct Foundation Model API architecture</h3>
+          <p class="prose">Use when answers do not need to come from your own internal data (generic summarization, rewriting, marketing content).</p>
+
+          <ol class="prose-list">
+            <li>Client (web, mobile, internal tool) calls an <strong>API Gateway</strong> endpoint.</li>
+            <li>API Gateway forwards to <strong>AWS Lambda</strong>.</li>
+            <li>Lambda validates/sanitizes input, builds the prompt (system instructions + user input), calls <strong>Amazon Bedrock</strong>.</li>
+            <li>Bedrock returns the model output to Lambda.</li>
+            <li>Lambda post-processes (JSON formatting, length limits) and returns via API Gateway.</li>
+            <li><strong>CloudWatch</strong> captures logs and metrics for Lambda and Bedrock invocations (latency, error counts).</li>
+          </ol>
+
+          <p class="prose">Common additions:</p>
+          <ul class="prose-list">
+            <li><strong>Amazon Cognito</strong> – authenticates users, only authorized requests reach the platform.</li>
+            <li><strong>AWS KMS</strong> – encrypts sensitive env vars and keys at rest, strict access control.</li>
+            <li><strong>AWS X-Ray</strong> – traces performance across components, finds bottlenecks and latency.</li>
+          </ul>
+
+          <!-- Visual 6: Interactive Direct FM Architecture -->
+          <figure class="diagram-card">
+            <div class="diagram-header">
+              <div>
+                <p class="label">Figure 6 · Interactive Architecture Walkthrough</p>
+                <h4 class="diagram-title">Direct Foundation Model API Architecture (Steps 1–6 + Additions)</h4>
+              </div>
+              <div class="diagram-controls" role="group" aria-label="Direct FM step and overlay controls">
+                <button type="button" class="btn btn-ghost is-selected" id="dfm-step-all" onclick="setDirectStep('all')">Full flow</button>
+                <button type="button" class="btn btn-ghost" id="dfm-step-1" onclick="setDirectStep(1)">Step 1</button>
+                <button type="button" class="btn btn-ghost" id="dfm-step-2" onclick="setDirectStep(2)">Step 2</button>
+                <button type="button" class="btn btn-ghost" id="dfm-step-3" onclick="setDirectStep(3)">Step 3</button>
+                <button type="button" class="btn btn-ghost" id="dfm-step-4" onclick="setDirectStep(4)">Step 4</button>
+                <button type="button" class="btn btn-ghost" id="dfm-step-5" onclick="setDirectStep(5)">Step 5</button>
+                <button type="button" class="btn btn-ghost" id="dfm-step-6" onclick="setDirectStep(6)">Step 6</button>
+                <button type="button" class="btn btn-secondary" id="dfm-toggle-add" onclick="toggleDirectAdditions()">Additions: ON</button>
+              </div>
+            </div>
+            <div class="diagram-stage">
+              <svg class="diagram-svg" viewBox="0 0 880 285" role="img" aria-label="Direct Foundation Model API architecture schematic with Cognito, API Gateway, Lambda, KMS, Bedrock, CloudWatch, and X-Ray">
+                <!-- Optional Additions: Cognito -->
+                <g id="dfm-add-cognito">
+                  <rect x="20" y="18" width="135" height="58" fill="var(--surface-container)" stroke="var(--data-4)" stroke-width="1.5"/>
+                  <text x="87" y="42" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-surface)">Amazon Cognito</text>
+                  <text x="87" y="60" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">AUTH USERS</text>
+                  <line x1="155" y1="47" x2="215" y2="96" stroke="var(--data-4)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                </g>
+
+                <!-- Step 1: Client -->
+                <g id="dfm-node-client">
+                  <rect x="20" y="102" width="135" height="72" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                  <text x="87" y="128" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-surface)">Client</text>
+                  <text x="87" y="146" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Web, mobile,</text>
+                  <text x="87" y="162" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">internal tool</text>
+                </g>
+
+                <!-- Arrow 1: Client -> API GW -->
+                <g id="dfm-edge-1">
+                  <line x1="155" y1="126" x2="214" y2="126" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                  <circle cx="185" cy="112" r="10" fill="var(--primary)"/>
+                  <text x="185" y="116" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-primary)">1</text>
+                </g>
+
+                <!-- API Gateway -->
+                <g id="dfm-node-apigw">
+                  <rect x="218" y="96" width="145" height="84" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+                  <text x="290" y="124" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-primary-container)">Amazon</text>
+                  <text x="290" y="142" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-primary-container)">API Gateway</text>
+                  <text x="290" y="164" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-primary-container)">HTTP / REST ENDPOINT</text>
+                </g>
+
+                <!-- Arrow 2: API GW -> Lambda -->
+                <g id="dfm-edge-2">
+                  <line x1="363" y1="126" x2="424" y2="126" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                  <circle cx="394" cy="112" r="10" fill="var(--primary)"/>
+                  <text x="394" y="116" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-primary)">2</text>
+                </g>
+
+                <!-- Return Arrow 5: Lambda -> API GW -> Client -->
+                <g id="dfm-edge-5">
+                  <line x1="428" y1="158" x2="367" y2="158" stroke="var(--data-3)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <line x1="218" y1="158" x2="159" y2="158" stroke="var(--data-3)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <circle cx="394" cy="172" r="10" fill="var(--data-3)"/>
+                  <text x="394" y="176" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--background)">5</text>
+                </g>
+
+                <!-- AWS Lambda -->
+                <g id="dfm-node-lambda">
+                  <rect x="428" y="88" width="180" height="100" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                  <text x="518" y="112" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="13" fill="var(--on-surface)">AWS Lambda</text>
+                  <text x="518" y="132" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Validate &amp; sanitize input</text>
+                  <text x="518" y="148" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Build prompt (sys + user)</text>
+                  <text x="518" y="164" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Post-process JSON/limits</text>
+                </g>
+
+                <!-- Optional Additions: KMS -->
+                <g id="dfm-add-kms">
+                  <rect x="448" y="18" width="140" height="48" fill="var(--surface-container)" stroke="var(--data-4)" stroke-width="1.5"/>
+                  <text x="518" y="38" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="12" fill="var(--on-surface)">AWS KMS</text>
+                  <text x="518" y="54" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--on-surface-variant)">ENCRYPT ENV VARS &amp; KEYS</text>
+                  <line x1="518" y1="66" x2="518" y2="88" stroke="var(--data-4)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                </g>
+
+                <!-- Arrow 3: Lambda -> Bedrock -->
+                <g id="dfm-edge-3">
+                  <line x1="608" y1="122" x2="674" y2="122" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                  <circle cx="641" cy="108" r="10" fill="var(--primary)"/>
+                  <text x="641" y="112" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-primary)">3</text>
+                </g>
+
+                <!-- Arrow 4: Bedrock -> Lambda -->
+                <g id="dfm-edge-4">
+                  <line x1="678" y1="158" x2="612" y2="158" stroke="var(--data-2)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <circle cx="641" cy="172" r="10" fill="var(--data-2)"/>
+                  <text x="641" y="176" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--background)">4</text>
+                </g>
+
+                <!-- Amazon Bedrock -->
+                <g id="dfm-node-bedrock">
+                  <rect x="678" y="96" width="182" height="84" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+                  <text x="769" y="128" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="13.5" fill="var(--on-primary-container)">Amazon Bedrock</text>
+                  <text x="769" y="148" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-primary-container)">FOUNDATION MODEL</text>
+                  <text x="769" y="164" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-primary-container)">No external retrieval</text>
+                </g>
+
+                <!-- Step 6: CloudWatch -->
+                <g id="dfm-node-cw">
+                  <rect x="428" y="216" width="235" height="54" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                  <circle cx="448" cy="243" r="10" fill="var(--on-surface)"/>
+                  <text x="448" y="247" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--background)">6</text>
+                  <text x="468" y="238" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-surface)">Amazon CloudWatch</text>
+                  <text x="468" y="256" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Logs &amp; metrics (latency, errors)</text>
+                  <line x1="518" y1="188" x2="518" y2="216" stroke="var(--data-context)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                  <line x1="769" y1="180" x2="663" y2="236" stroke="var(--data-context)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                </g>
+
+                <!-- Optional Additions: X-Ray -->
+                <g id="dfm-add-xray">
+                  <rect x="218" y="216" width="190" height="54" fill="var(--surface-container)" stroke="var(--data-4)" stroke-width="1.5"/>
+                  <text x="313" y="238" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-surface)">AWS X-Ray</text>
+                  <text x="313" y="256" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Distributed latency tracing</text>
+                  <line x1="290" y1="180" x2="290" y2="216" stroke="var(--data-4)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <line x1="428" y1="170" x2="380" y2="216" stroke="var(--data-4)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                </g>
+              </svg>
+            </div>
+            <div class="diagram-readout" id="dfm-readout">
+              <strong>Full Direct FM Flow:</strong> Client → API Gateway → Lambda (sanitize, prompt, post-process) → Amazon Bedrock → Response, with CloudWatch logs/metrics and optional Cognito, KMS, and X-Ray.
+            </div>
+          </figure>
+        </div>
+
+        <!-- 3.2 RAG architecture -->
+        <div id="rag-arch" class="sub-block">
+          <h3 class="sub-head">RAG architecture</h3>
+          <p class="prose">Use when answers must come from your own documents (HR policies, product manuals, legal contracts).</p>
+
+          <ol class="prose-list">
+            <li>Documents stored in <strong>Amazon S3</strong> (PDF, Word, HTML, text).</li>
+            <li>Preprocessing pipeline (<strong>Lambda, Glue, or SageMaker Processing</strong>) extracts text, splits into chunks, generates embeddings (e.g., <strong>Amazon Titan</strong> via Bedrock).</li>
+            <li>Embeddings + metadata (source, timestamp, doc type) stored in a vector store:
+              <ul>
+                <li>Amazon OpenSearch Service with vector search</li>
+                <li>Amazon Aurora with pgvector extension</li>
+                <li>Amazon Bedrock Knowledge Bases (managed RAG)</li>
+              </ul>
+            </li>
+            <li>Query time: client → API Gateway → Lambda.</li>
+            <li>Lambda creates question embedding, queries vector store for top chunks, builds RAG prompt (context + question), invokes the FM in Bedrock.</li>
+            <li>FM responds; Lambda returns the answer.</li>
+            <li>CloudWatch collects logs and metrics; <strong>CloudTrail</strong> audits who accessed what.</li>
+          </ol>
+
+          <p class="prose">Variations:</p>
+          <ul class="prose-list">
+            <li><strong>Step Functions</strong> around Lambda to orchestrate multi-step flows (classify → retrieve → generate).</li>
+            <li><strong>DynamoDB</strong> to store conversation history or interaction metadata.</li>
+            <li>Multi-Region: cross-Region replication for vector stores and <strong>Bedrock Cross-Region Inference</strong>.</li>
+          </ul>
+
+          <!-- Visual 7: Interactive Two-Phase RAG Architecture -->
+          <figure class="diagram-card">
+            <div class="diagram-header">
+              <div>
+                <p class="label">Figure 7 · Two-Phase RAG Pipeline</p>
+                <h4 class="diagram-title">Ingestion Pipeline (Steps 1–3) &amp; Query Runtime (Steps 4–7 + Variations)</h4>
+              </div>
+              <div class="diagram-controls" role="group" aria-label="RAG phase and variation controls">
+                <button type="button" class="btn btn-ghost is-selected" id="rag-phase-all" onclick="setRagView('all')">Both phases</button>
+                <button type="button" class="btn btn-ghost" id="rag-phase-ingest" onclick="setRagView('ingest')">Ingestion (1–3)</button>
+                <button type="button" class="btn btn-ghost" id="rag-phase-query" onclick="setRagView('query')">Query (4–7)</button>
+                <button type="button" class="btn btn-secondary" id="rag-toggle-vars" onclick="toggleRagVars()">Variations: ON</button>
+              </div>
+            </div>
+            <div class="diagram-stage">
+              <svg class="diagram-svg" viewBox="0 0 880 390" role="img" aria-label="Two-phase RAG architecture showing S3 ingestion pipeline, vector stores, query pipeline via API Gateway and Lambda, Bedrock, CloudWatch, CloudTrail, Step Functions, DynamoDB, and Multi-Region">
+                <!-- Swimlane 1: Ingestion -->
+                <g id="rag-lane-ingest">
+                  <rect x="12" y="12" width="856" height="128" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                  <text x="26" y="32" font-family="var(--font-label)" font-size="11" fill="var(--data-2)" letter-spacing="0.08em">PHASE A · DOCUMENT INGESTION PIPELINE (STEPS 1–3)</text>
+
+                  <!-- Step 1: S3 -->
+                  <rect x="26" y="46" width="160" height="78" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                  <circle cx="42" cy="62" r="9" fill="var(--data-2)"/>
+                  <text x="42" y="66" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--background)">1</text>
+                  <text x="60" y="66" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-surface)">Amazon S3</text>
+                  <text x="38" y="88" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">PDF, Word, HTML,</text>
+                  <text x="38" y="104" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">plain text documents</text>
+
+                  <line x1="186" y1="85" x2="232" y2="85" stroke="var(--data-2)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+                  <!-- Step 2: Preprocessing + Titan -->
+                  <rect x="236" y="46" width="248" height="78" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                  <circle cx="252" cy="62" r="9" fill="var(--data-2)"/>
+                  <text x="252" y="66" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--background)">2</text>
+                  <text x="270" y="66" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-surface)">Preprocessing + Embeddings</text>
+                  <text x="248" y="88" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Lambda / Glue / SageMaker Processing</text>
+                  <text x="248" y="104" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Extract, chunk, embed (Amazon Titan)</text>
+
+                  <line x1="484" y1="85" x2="530" y2="85" stroke="var(--data-2)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+                  <!-- Step 3: Vector Store -->
+                  <rect x="534" y="46" width="318" height="78" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+                  <circle cx="550" cy="62" r="9" fill="var(--primary)"/>
+                  <text x="550" y="66" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-primary)">3</text>
+                  <text x="568" y="66" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-primary-container)">Vector Store + Metadata</text>
+                  <text x="546" y="86" font-family="var(--font-body)" font-size="11" fill="var(--on-primary-container)">• Amazon OpenSearch Service (vector search)</text>
+                  <text x="546" y="101" font-family="var(--font-body)" font-size="11" fill="var(--on-primary-container)">• Amazon Aurora (pgvector)</text>
+                  <text x="546" y="116" font-family="var(--font-body)" font-size="11" fill="var(--on-primary-container)">• Amazon Bedrock Knowledge Bases</text>
+                </g>
+
+                <!-- Swimlane 2: Query Time -->
+                <g id="rag-lane-query">
+                  <rect x="12" y="156" width="856" height="154" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                  <text x="26" y="176" font-family="var(--font-label)" font-size="11" fill="var(--primary)" letter-spacing="0.08em">PHASE B · QUERY-TIME RETRIEVAL &amp; GENERATION (STEPS 4–7)</text>
+
+                  <!-- Step 4: Client -> API GW -->
+                  <rect x="26" y="194" width="110" height="72" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                  <circle cx="42" cy="210" r="9" fill="var(--primary)"/>
+                  <text x="42" y="214" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-primary)">4</text>
+                  <text x="60" y="214" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-surface)">Client</text>
+                  <text x="38" y="236" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">User question</text>
+
+                  <line x1="136" y1="230" x2="170" y2="230" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+                  <rect x="174" y="194" width="128" height="72" fill="var(--primary-container)" stroke="var(--primary)"/>
+                  <text x="238" y="224" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-primary-container)">API Gateway</text>
+                  <text x="238" y="244" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-primary-container)">FRONT DOOR</text>
+
+                  <line x1="302" y1="230" x2="340" y2="230" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+                  <!-- Step 5: Lambda -->
+                  <rect x="344" y="188" width="248" height="84" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                  <circle cx="360" cy="204" r="9" fill="var(--primary)"/>
+                  <text x="360" y="208" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-primary)">5</text>
+                  <text x="378" y="208" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-surface)">AWS Lambda (RAG Orchestrator)</text>
+                  <text x="356" y="228" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">1) Embed question · 2) Query vector store</text>
+                  <text x="356" y="244" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">3) Build RAG prompt (context + question)</text>
+                  <text x="356" y="260" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">4) Invoke FM &amp; return answer</text>
+
+                  <!-- Vector Store Query link -->
+                  <line x1="560" y1="188" x2="560" y2="124" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                  <line x1="576" y1="124" x2="576" y2="188" stroke="var(--data-3)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                  <text x="652" y="150" font-family="var(--font-label)" font-size="10" fill="var(--on-surface)">TOP CHUNKS</text>
+
+                  <!-- Step 6: Lambda <-> Bedrock -->
+                  <line x1="592" y1="220" x2="650" y2="220" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                  <line x1="654" y1="244" x2="596" y2="244" stroke="var(--data-3)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+                  <rect x="654" y="194" width="198" height="72" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+                  <circle cx="670" cy="210" r="9" fill="var(--data-3)"/>
+                  <text x="670" y="214" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--background)">6</text>
+                  <text x="688" y="214" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-primary-container)">Amazon Bedrock FM</text>
+                  <text x="668" y="236" font-family="var(--font-body)" font-size="11" fill="var(--on-primary-container)">Generates grounded answer</text>
+                  <text x="668" y="252" font-family="var(--font-body)" font-size="11" fill="var(--on-primary-container)">from injected chunks</text>
+
+                  <!-- Step 7: CloudWatch & CloudTrail -->
+                  <rect x="26" y="274" width="826" height="28" fill="var(--surface-container-high)"/>
+                  <circle cx="42" cy="288" r="9" fill="var(--on-surface)"/>
+                  <text x="42" y="292" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--background)">7</text>
+                  <text x="60" y="292" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">CLOUDWATCH (LOGS &amp; METRICS)  ·  CLOUDTRAIL (AUDITS WHO ACCESSED WHAT)</text>
+                </g>
+
+                <!-- Variations Strip -->
+                <g id="rag-vars-group">
+                  <rect x="12" y="324" width="276" height="54" fill="var(--surface-container)" stroke="var(--data-4)" stroke-width="1.5"/>
+                  <text x="24" y="344" font-family="var(--font-headline)" font-weight="600" font-size="12" fill="var(--on-surface)">Step Functions Variation</text>
+                  <text x="24" y="362" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Classify → retrieve → generate flows</text>
+
+                  <rect x="302" y="324" width="276" height="54" fill="var(--surface-container)" stroke="var(--data-4)" stroke-width="1.5"/>
+                  <text x="314" y="344" font-family="var(--font-headline)" font-weight="600" font-size="12" fill="var(--on-surface)">Amazon DynamoDB Variation</text>
+                  <text x="314" y="362" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Conversation history &amp; metadata</text>
+
+                  <rect x="592" y="324" width="276" height="54" fill="var(--surface-container)" stroke="var(--data-4)" stroke-width="1.5"/>
+                  <text x="604" y="344" font-family="var(--font-headline)" font-weight="600" font-size="12" fill="var(--on-surface)">Multi-Region Variation</text>
+                  <text x="604" y="362" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Vector replication + Cross-Region Inference</text>
+                </g>
+              </svg>
+            </div>
+            <div class="diagram-readout" id="rag-readout">
+              <strong>RAG Architecture:</strong> Separates offline document ingestion (S3 → chunk/embed → vector store) from runtime query execution (embed question → retrieve top chunks → Bedrock FM).
+            </div>
+          </figure>
+        </div>
+
+        <!-- 3.3 Key service roles -->
+        <div id="key-service-roles" class="sub-block">
+          <h3 class="sub-head">Key service roles</h3>
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th scope="col">Role</th>
+                  <th scope="col">Services</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Models and embeddings</td>
+                  <td>Amazon Bedrock (invoke FMs and embeddings, e.g., Amazon Titan); Amazon SageMaker AI to host custom or fine-tuned models</td>
+                </tr>
+                <tr>
+                  <td>Integration and compute</td>
+                  <td>API Gateway (HTTP/REST), Lambda (serverless backend), Step Functions (orchestration)</td>
+                </tr>
+                <tr>
+                  <td>Data storage and retrieval</td>
+                  <td>S3 (raw/processed docs, prompt templates, logs), DynamoDB (conversation state, profiles, metadata), OpenSearch / Aurora pgvector / Bedrock Knowledge Bases (vector stores)</td>
+                </tr>
+                <tr>
+                  <td>Config, security, observability</td>
+                  <td>AppConfig (model choice, temperature, feature flags), IAM and KMS, CloudWatch and X-Ray, CloudTrail (auditing)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Visual 8: 4-Layer GenAI Reference Stack -->
+          <figure class="diagram-card">
+            <div class="diagram-header">
+              <div>
+                <p class="label">Figure 8 · AWS GenAI Service Stack</p>
+                <h4 class="diagram-title">Four Architectural Roles Mapped Across the Cloud Stack</h4>
+              </div>
+            </div>
+            <div class="diagram-stage">
+              <svg class="diagram-svg" viewBox="0 0 880 236" role="img" aria-label="Four-layer AWS GenAI architecture stack">
+                <!-- Layer 1 -->
+                <rect x="12" y="12" width="856" height="46" fill="var(--primary-container)" stroke="var(--primary)"/>
+                <text x="26" y="39" font-family="var(--font-label)" font-size="11" fill="var(--on-primary-container)">01 · INTEGRATION &amp; COMPUTE</text>
+                <text x="275" y="39" font-family="var(--font-body)" font-weight="600" font-size="13" fill="var(--on-primary-container)">API Gateway (HTTP/REST)  ·  AWS Lambda (serverless backend)  ·  Step Functions (orchestration)</text>
+
+                <!-- Layer 2 -->
+                <rect x="12" y="68" width="856" height="46" fill="var(--surface-container)" stroke="var(--data-2)"/>
+                <text x="26" y="95" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">02 · MODELS &amp; EMBEDDINGS</text>
+                <text x="275" y="95" font-family="var(--font-body)" font-weight="600" font-size="13" fill="var(--on-surface)">Amazon Bedrock (FMs + Amazon Titan embeddings)  ·  Amazon SageMaker AI (custom / fine-tuned)</text>
+
+                <!-- Layer 3 -->
+                <rect x="12" y="124" width="856" height="46" fill="var(--surface-container)" stroke="var(--data-3)"/>
+                <text x="26" y="151" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">03 · DATA STORAGE &amp; RETRIEVAL</text>
+                <text x="275" y="151" font-family="var(--font-body)" font-weight="600" font-size="13" fill="var(--on-surface)">Amazon S3  ·  DynamoDB (state/profiles)  ·  OpenSearch / Aurora pgvector / Bedrock Knowledge Bases</text>
+
+                <!-- Layer 4 -->
+                <rect x="12" y="180" width="856" height="46" fill="var(--surface-container-high)" stroke="var(--on-surface)"/>
+                <text x="26" y="207" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">04 · CONFIG, SECURITY &amp; OPS</text>
+                <text x="275" y="207" font-family="var(--font-body)" font-weight="600" font-size="13" fill="var(--on-surface)">AWS AppConfig (model/temp/flags)  ·  IAM &amp; KMS  ·  CloudWatch &amp; X-Ray  ·  CloudTrail (auditing)</text>
+              </svg>
+            </div>
+          </figure>
+        </div>
+
+        <!-- 3.4 Worked example: internal HR policy assistant -->
+        <div id="worked-example" class="sub-block">
+          <h3 class="sub-head">Worked example: internal HR policy assistant</h3>
+          <ul class="prose-list">
+            <li>S3 stores HR policy PDFs.</li>
+            <li>Lambda or SageMaker Processing extracts text, chunks, embeds with Titan via Bedrock.</li>
+            <li>Embeddings + metadata in OpenSearch Service or Bedrock Knowledge Bases.</li>
+            <li>API Gateway + Lambda chat endpoint: accept question, embed it, query vector store, build RAG prompt, call Bedrock, return answer.</li>
+            <li>CloudWatch monitors latency/errors; CloudTrail audits access.</li>
+            <li>Internal-only, reasonable latency, proper logging.</li>
+          </ul>
+
+          <!-- Visual 9: Worked Example Blueprint -->
+          <figure class="diagram-card">
+            <div class="diagram-header">
+              <div>
+                <p class="label">Figure 9 · Worked Example Blueprint</p>
+                <h4 class="diagram-title">Internal HR Policy Assistant End-to-End Architecture</h4>
+              </div>
+            </div>
+            <div class="diagram-stage">
+              <svg class="diagram-svg" viewBox="0 0 880 225" role="img" aria-label="Worked example architecture for internal HR policy assistant">
+                <!-- Left: Employee + Cognito -->
+                <rect x="14" y="56" width="120" height="72" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                <text x="74" y="84" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-surface)">Employee</text>
+                <text x="74" y="102" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">INTERNAL-ONLY</text>
+
+                <line x1="134" y1="92" x2="174" y2="92" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+                <!-- API Gateway -->
+                <rect x="178" y="56" width="136" height="72" fill="var(--primary-container)" stroke="var(--primary)"/>
+                <text x="246" y="86" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-primary-container)">API Gateway</text>
+                <text x="246" y="104" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-primary-container)">CHAT ENDPOINT</text>
+
+                <line x1="314" y1="92" x2="354" y2="92" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+                <!-- Lambda -->
+                <rect x="358" y="48" width="184" height="88" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                <text x="450" y="72" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-surface)">AWS Lambda</text>
+                <text x="450" y="92" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Embed question → query chunks</text>
+                <text x="450" y="108" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Build RAG prompt → return answer</text>
+
+                <line x1="542" y1="92" x2="584" y2="92" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+                <!-- Bedrock -->
+                <rect x="588" y="56" width="136" height="72" fill="var(--primary-container)" stroke="var(--primary)"/>
+                <text x="656" y="86" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="12.5" fill="var(--on-primary-container)">Amazon Bedrock</text>
+                <text x="656" y="104" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-primary-container)">TITAN + FM</text>
+
+                <!-- S3 -> Preprocessing -> Vector Store (Top/Right) -->
+                <rect x="742" y="20" width="124" height="58" fill="var(--background)" stroke="var(--data-2)"/>
+                <text x="804" y="44" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="12" fill="var(--on-surface)">Amazon S3</text>
+                <text x="804" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">HR Policy PDFs</text>
+
+                <line x1="804" y1="78" x2="804" y2="112" stroke="var(--data-2)" stroke-width="1.5" marker-end="url(#arrow-gray)"/>
+
+                <rect x="742" y="116" width="124" height="58" fill="var(--background)" stroke="var(--data-3)"/>
+                <text x="804" y="140" text-anchor="middle" font-family="var(--font-headline)" font-weight="600" font-size="11.5" fill="var(--on-surface)">OpenSearch / KB</text>
+                <text x="804" y="158" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface-variant)">Embeddings + meta</text>
+
+                <line x1="742" y1="152" x2="450" y2="152" stroke="var(--data-3)" stroke-width="1.5"/>
+                <line x1="450" y1="152" x2="450" y2="136" stroke="var(--data-3)" stroke-width="1.5" marker-end="url(#arrow-gray)"/>
+
+                <!-- Bottom Observability & Audit -->
+                <rect x="14" y="176" width="415" height="36" fill="var(--surface-container-high)"/>
+                <text x="26" y="198" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">CLOUDWATCH: MONITOR LATENCY &amp; ERRORS</text>
+                <rect x="441" y="176" width="425" height="36" fill="var(--surface-container-high)"/>
+                <text x="453" y="198" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">CLOUDTRAIL: AUDIT ACCESS TO DOCS &amp; MODELS</text>
+              </svg>
+            </div>
+          </figure>
+        </div>
+
+        <!-- 3.5 Amazon Bedrock, Amazon API Gateway, Amazon CloudWatch Dashboards -->
+        <div id="core-services-trio" class="sub-block">
+          <div class="trio-grid">
+            <article class="trio-card">
+              <p class="label">Unified Model API</p>
+              <h4>Amazon Bedrock</h4>
+              <p>Fully managed service that exposes high-performing FMs from leading AI startups and Amazon through a <strong>unified API</strong>. Think of it as the &ldquo;App Store&rdquo; or &ldquo;API Gateway&rdquo; for GenAI on AWS: call an API, AWS handles the infrastructure (e.g., Llama 3, Claude).</p>
+            </article>
+
+            <article class="trio-card">
+              <p class="label">Client Front Door</p>
+              <h4>Amazon API Gateway</h4>
+              <p>Fully managed service to create, publish, maintain, monitor, and secure APIs at any scale. In GenAI it is the <strong>front door</strong> for clients (web, mobile, third-party): secure, scalable, unified HTTP/REST endpoint that abstracts the compute layer (Lambda) and the model invocation (Bedrock), routing and authenticating traffic before it reaches model-calling logic.</p>
+            </article>
+
+            <article class="trio-card">
+              <p class="label">Single Pane of Glass</p>
+              <h4>Amazon CloudWatch Dashboards</h4>
+              <p>Unified, customizable view aggregating metrics, logs, and alarms into visual widgets. &ldquo;Automatic dashboards&rdquo; give pre-built views (EC2, EBS, Firehose) without manual widget setup. Filter by resource group, track trends, troubleshoot across the stack from one pane of glass.</p>
+            </article>
+          </div>
+
+          <!-- Visual 10: Core Trio Schematic -->
+          <figure class="diagram-card">
+            <div class="diagram-header">
+              <div>
+                <p class="label">Figure 10 · Core AWS Trio</p>
+                <h4 class="diagram-title">Front Door (API Gateway) · Unified Model API (Bedrock) · Observability (CloudWatch)</h4>
+              </div>
+            </div>
+            <div class="diagram-stage">
+              <svg class="diagram-svg" viewBox="0 0 880 185" role="img" aria-label="Schematic of API Gateway routing to Lambda and Bedrock, monitored by CloudWatch Dashboards">
+                <!-- Pillar 1: API Gateway -->
+                <rect x="14" y="16" width="265" height="152" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
+                <rect x="14" y="16" width="265" height="28" fill="var(--primary)"/>
+                <text x="26" y="34" font-family="var(--font-label)" font-size="11" fill="var(--on-primary)">1. FRONT DOOR · API GATEWAY</text>
+                <text x="26" y="68" font-family="var(--font-body)" font-weight="600" font-size="12.5" fill="var(--on-surface)">Web · Mobile · Third-Party</text>
+                <text x="26" y="92" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface-variant)">• Unified HTTP/REST endpoint</text>
+                <text x="26" y="112" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface-variant)">• Authenticates &amp; routes traffic</text>
+                <text x="26" y="132" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface-variant)">• Abstracts compute &amp; model layer</text>
+
+                <line x1="279" y1="92" x2="313" y2="92" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+                <!-- Pillar 2: Bedrock -->
+                <rect x="317" y="16" width="265" height="152" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+                <rect x="317" y="16" width="265" height="28" fill="var(--data-2)"/>
+                <text x="329" y="34" font-family="var(--font-label)" font-size="11" fill="var(--background)">2. UNIFIED API · AMAZON BEDROCK</text>
+                <text x="329" y="68" font-family="var(--font-body)" font-weight="600" font-size="12.5" fill="var(--on-primary-container)">One API · Multiple Providers</text>
+                <rect x="329" y="84" width="74" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                <text x="366" y="104" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface)">CLAUDE</text>
+                <rect x="411" y="84" width="74" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                <text x="448" y="104" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface)">LLAMA 3</text>
+                <rect x="493" y="84" width="74" height="32" fill="var(--background)" stroke="var(--outline-variant)"/>
+                <text x="530" y="104" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface)">TITAN</text>
+                <text x="329" y="142" font-family="var(--font-body)" font-size="11.5" fill="var(--on-primary-container)">AWS manages underlying infra</text>
+
+                <line x1="582" y1="92" x2="616" y2="92" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+                <!-- Pillar 3: CloudWatch Dashboards -->
+                <rect x="620" y="16" width="246" height="152" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                <rect x="620" y="16" width="246" height="28" fill="var(--on-surface)"/>
+                <text x="632" y="34" font-family="var(--font-label)" font-size="11" fill="var(--background)">3. CLOUDWATCH DASHBOARDS</text>
+                <text x="632" y="68" font-family="var(--font-body)" font-weight="600" font-size="12.5" fill="var(--on-surface)">One Pane of Glass</text>
+                <text x="632" y="92" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface-variant)">• Metrics, logs &amp; alarms widgets</text>
+                <text x="632" y="112" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface-variant)">• Automatic dashboards (EC2/EBS)</text>
+                <text x="632" y="132" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface-variant)">• Filter by resource group &amp; trends</text>
+              </svg>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SECTION 4: SERVICES / TOOLS LIST -->
+      <section id="services-list" class="study-section">
+        <div class="section-head">
+          <p class="label">04 · Complete AWS Reference Directory</p>
+          <h2 class="headline"><strong>Services / tools list</strong></h2>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="field-group">
+            <label class="field-label" for="service-search">Filter services or roles</label>
+            <input class="carbon-input" id="service-search" type="text" oninput="filterServicesTable()" placeholder="Type a service name or role (e.g. Bedrock, pgvector, audit)...">
+          </div>
+          <div class="diagram-controls" role="group" aria-label="Filter by category">
+            <button type="button" class="btn btn-ghost is-selected" id="svc-cat-all" onclick="setServiceCategory('all')">All (18)</button>
+            <button type="button" class="btn btn-ghost" id="svc-cat-models" onclick="setServiceCategory('models')">Models &amp; Compute</button>
+            <button type="button" class="btn btn-ghost" id="svc-cat-data" onclick="setServiceCategory('data')">Data &amp; Vector</button>
+            <button type="button" class="btn btn-ghost" id="svc-cat-sec" onclick="setServiceCategory('sec')">Security &amp; Ops</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="carbon-table" id="services-table">
+            <thead>
+              <tr>
+                <th scope="col">Service</th>
+                <th scope="col">One-line role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-cat="models"><td>Amazon Bedrock</td><td>Unified API to invoke FMs and embedding models (e.g., Titan)</td></tr>
+              <tr data-cat="models"><td>Amazon SageMaker AI</td><td>Host custom or fine-tuned models; SageMaker Processing for preprocessing</td></tr>
+              <tr data-cat="models"><td>Amazon API Gateway</td><td>Secure, scalable HTTP/REST front door for clients</td></tr>
+              <tr data-cat="models"><td>AWS Lambda</td><td>Lightweight serverless backend that calls Bedrock</td></tr>
+              <tr data-cat="models"><td>AWS Step Functions</td><td>Orchestrate multi-step GenAI workflows</td></tr>
+              <tr data-cat="data"><td>Amazon S3</td><td>Raw/processed documents, prompt templates, logs</td></tr>
+              <tr data-cat="data"><td>Amazon DynamoDB</td><td>Conversation state, user profiles, metadata</td></tr>
+              <tr data-cat="data"><td>Amazon OpenSearch Service</td><td>Vector store for semantic search</td></tr>
+              <tr data-cat="data"><td>Amazon Aurora (pgvector)</td><td>Relational vector store option</td></tr>
+              <tr data-cat="data"><td>Amazon Bedrock Knowledge Bases</td><td>Managed RAG vector store</td></tr>
+              <tr data-cat="sec"><td>AWS AppConfig</td><td>Model choice, temperature, feature flags</td></tr>
+              <tr data-cat="sec"><td>AWS IAM</td><td>Secure access control</td></tr>
+              <tr data-cat="sec"><td>AWS KMS</td><td>Encryption at rest, key protection</td></tr>
+              <tr data-cat="sec"><td>Amazon CloudWatch</td><td>Logs, metrics, dashboards, alarms</td></tr>
+              <tr data-cat="sec"><td>AWS X-Ray</td><td>Tracing and bottleneck analysis</td></tr>
+              <tr data-cat="sec"><td>AWS CloudTrail</td><td>Audit of model and data access</td></tr>
+              <tr data-cat="sec"><td>Amazon Cognito</td><td>User authentication for the API</td></tr>
+              <tr data-cat="models"><td>Amazon SQS</td><td>Async queueing</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="diagram-caption" id="service-filter-status">Showing all 18 services from Chapter 1.1.1.</p>
+      </section>
+
+      <!-- SECTION 5: USE CASES -->
+      <section id="use-cases" class="study-section">
+        <div class="section-head">
+          <p class="label">05 · Applied Scenarios</p>
+          <h2 class="headline"><strong>Use cases</strong></h2>
+        </div>
+
+        <ul class="prose-list">
+          <li><strong>Customer support assistant</strong> – answers from FAQs, manuals, past tickets via RAG.</li>
+          <li><strong>Developer documentation bot</strong> – explains internal APIs from docs stored in S3.</li>
+          <li><strong>Report summarization service</strong> – uploads PDFs, summarizes with a direct FM call, returns bullets.</li>
+        </ul>
+
+        <!-- Visual 11: Use Cases Pattern Mapping -->
+        <figure class="diagram-card">
+          <div class="diagram-header">
+            <div>
+              <p class="label">Figure 11 · Use-Case Pattern Mapping</p>
+              <h4 class="diagram-title">Why Support &amp; Dev Docs Use RAG While Report Summarization Uses Direct FM</h4>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg class="diagram-svg" viewBox="0 0 880 175" role="img" aria-label="Visual comparison of three GenAI use cases mapped to RAG and Direct FM patterns">
+              <!-- Card 1 -->
+              <rect x="12" y="14" width="276" height="146" fill="var(--surface-container)" stroke="var(--data-2)" stroke-width="1.5"/>
+              <rect x="12" y="14" width="276" height="26" fill="var(--data-2)"/>
+              <text x="24" y="31" font-family="var(--font-label)" font-size="10.5" fill="var(--background)">PATTERN: RAG</text>
+              <text x="24" y="64" font-family="var(--font-headline)" font-weight="600" font-size="13.5" fill="var(--on-surface)">Customer support assistant</text>
+              <text x="24" y="88" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface-variant)">Sources: FAQs, manuals, past tickets</text>
+              <text x="24" y="114" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface)">CORPUS → VECTOR DB → FM</text>
+              <text x="24" y="140" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Must retrieve across support corpus</text>
+
+              <!-- Card 2 -->
+              <rect x="302" y="14" width="276" height="146" fill="var(--surface-container)" stroke="var(--data-2)" stroke-width="1.5"/>
+              <rect x="302" y="14" width="276" height="26" fill="var(--data-2)"/>
+              <text x="314" y="31" font-family="var(--font-label)" font-size="10.5" fill="var(--background)">PATTERN: RAG</text>
+              <text x="314" y="64" font-family="var(--font-headline)" font-weight="600" font-size="13.5" fill="var(--on-surface)">Developer documentation bot</text>
+              <text x="314" y="88" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface-variant)">Sources: Internal API docs in S3</text>
+              <text x="314" y="114" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface)">S3 → EMBEDDINGS → BEDROCK</text>
+              <text x="314" y="140" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Answers grounded in internal S3 docs</text>
+
+              <!-- Card 3 -->
+              <rect x="592" y="14" width="276" height="146" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+              <rect x="592" y="14" width="276" height="26" fill="var(--primary)"/>
+              <text x="604" y="31" font-family="var(--font-label)" font-size="10.5" fill="var(--on-primary)">PATTERN: DIRECT FM CALL</text>
+              <text x="604" y="64" font-family="var(--font-headline)" font-weight="600" font-size="13.5" fill="var(--on-primary-container)">Report summarization service</text>
+              <text x="604" y="88" font-family="var(--font-body)" font-size="11.5" fill="var(--on-primary-container)">Input: User-supplied PDF upload</text>
+              <text x="604" y="114" font-family="var(--font-label)" font-size="10.5" fill="var(--on-primary-container)">SUPPLIED PDF → FM → BULLETS</text>
+              <text x="604" y="140" font-family="var(--font-body)" font-size="11" fill="var(--on-primary-container)">No vector store needed for one doc</text>
+            </svg>
+          </div>
+        </figure>
+      </section>
+
+      <!-- SECTION 6: EXAM TRAPS & DECISION RULES -->
+      <section id="exam-traps" class="study-section">
+        <div class="section-head">
+          <p class="label">06 · AIP-C01 Decision Logic</p>
+          <h2 class="headline"><strong>Exam traps &amp; decision rules</strong></h2>
+        </div>
+
+        <div class="rules-list">
+          <div class="rule-item">
+            <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <div>If answers must come from <strong>your own documents</strong>, choose <strong>RAG</strong>, not direct FM.</div>
+          </div>
+          <div class="rule-item">
+            <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <div>If content is generic (rewriting, summarizing a supplied PDF, marketing text), <strong>direct FM API</strong> is enough.</div>
+          </div>
+          <div class="rule-item">
+            <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <div>Start from the <strong>business problem</strong>, then constraints, then pattern — never start from the model catalog.</div>
+          </div>
+          <div class="rule-item">
+            <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <div>Near real-time chat → synchronous API Gateway + Lambda. Long or multi-step work → SQS + Step Functions (async).</div>
+          </div>
+          <div class="rule-item">
+            <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <div>Need to call APIs or take actions → <strong>agent / tool-calling</strong> pattern.</div>
+          </div>
+          <div class="rule-item">
+            <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <div>Text + images or audio → <strong>multimodal</strong> pattern.</div>
+          </div>
+          <div class="rule-item">
+            <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <div>High-volume asynchronous document processing → <strong>batch</strong> pattern.</div>
+          </div>
+
+          <div class="rule-item is-trap">
+            <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <div>Do not pick OpenSearch, Aurora pgvector, or Knowledge Bases for a simple no-retrieval task — unnecessary cost and complexity.</div>
+          </div>
+          <div class="rule-item is-trap">
+            <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <div>Do not pick SageMaker endpoints when Bedrock-managed models meet the need; choose SageMaker AI only for custom or fine-tuned hosting.</div>
+          </div>
+          <div class="rule-item is-trap">
+            <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <div>CloudTrail is for <strong>audit</strong>; CloudWatch is for <strong>metrics/logs/dashboards</strong>; X-Ray is for <strong>tracing</strong>. Do not mix their roles.</div>
+          </div>
+          <div class="rule-item is-trap">
+            <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <div>Bedrock Cross-Region Inference is for multi-Region resilience, not for cost control.</div>
+          </div>
+          <div class="rule-item is-trap">
+            <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <div>&ldquo;Internal-only&rdquo; means authenticate (Cognito) and keep the API private; logging is still required.</div>
+          </div>
+        </div>
+
+        <!-- Visual 12: Interactive Exam Decision Tree -->
+        <figure class="diagram-card">
+          <div class="diagram-header">
+            <div>
+              <p class="label">Figure 12 · Interactive Exam Decision Flowchart</p>
+              <h4 class="diagram-title">Click a Scenario Path to Trace the Exam-Approved Pattern</h4>
+            </div>
+            <div class="diagram-controls" role="group" aria-label="Choose scenario preset">
+              <button type="button" class="btn btn-ghost is-selected" id="dt-btn-rag" onclick="selectDecisionPath('rag')">Own internal docs</button>
+              <button type="button" class="btn btn-ghost" id="dt-btn-agent" onclick="selectDecisionPath('agent')">Call APIs / act</button>
+              <button type="button" class="btn btn-ghost" id="dt-btn-multi" onclick="selectDecisionPath('multi')">Text + image/audio</button>
+              <button type="button" class="btn btn-ghost" id="dt-btn-batch" onclick="selectDecisionPath('batch')">High-vol async</button>
+              <button type="button" class="btn btn-ghost" id="dt-btn-direct" onclick="selectDecisionPath('direct')">Generic / supplied PDF</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg class="diagram-svg" viewBox="0 0 880 270" role="img" aria-label="Interactive exam decision tree mapping problem attributes to GenAI patterns">
+              <!-- Root Node -->
+              <rect x="16" y="102" width="160" height="60" fill="var(--on-surface)"/>
+              <text x="96" y="128" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--background)">START</text>
+              <text x="96" y="146" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--background)">Scenario Analysis</text>
+
+              <!-- Branches -->
+              <path d="M 176 132 L 240 34" stroke="var(--data-context)" stroke-width="1.5" fill="none"/>
+              <path d="M 176 132 L 240 84" stroke="var(--data-context)" stroke-width="1.5" fill="none"/>
+              <path d="M 176 132 L 240 134" stroke="var(--data-context)" stroke-width="1.5" fill="none"/>
+              <path d="M 176 132 L 240 184" stroke="var(--data-context)" stroke-width="1.5" fill="none"/>
+              <path d="M 176 132 L 240 234" stroke="var(--data-context)" stroke-width="1.5" fill="none"/>
+
+              <!-- Path 1: RAG -->
+              <g class="svg-node" id="dt-path-rag" onclick="selectDecisionPath('rag')">
+                <rect x="242" y="14" width="290" height="38" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+                <text x="254" y="37" font-family="var(--font-body)" font-weight="600" font-size="12" fill="var(--on-primary-container)">Answers must come from own docs?</text>
+                <line x1="532" y1="33" x2="578" y2="33" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                <rect x="582" y="14" width="282" height="38" fill="var(--primary)" stroke="var(--primary)"/>
+                <text x="594" y="37" font-family="var(--font-label)" font-size="11.5" fill="var(--on-primary)">RAG (S3 + VECTOR DB + BEDROCK)</text>
+              </g>
+
+              <!-- Path 2: Agent -->
+              <g class="svg-node" id="dt-path-agent" onclick="selectDecisionPath('agent')">
+                <rect x="242" y="64" width="290" height="38" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                <text x="254" y="87" font-family="var(--font-body)" font-weight="600" font-size="12" fill="var(--on-surface)">Need to call APIs, DBs, or take actions?</text>
+                <line x1="532" y1="83" x2="578" y2="83" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                <rect x="582" y="64" width="282" height="38" fill="var(--surface-container)" stroke="var(--data-3)"/>
+                <text x="594" y="87" font-family="var(--font-label)" font-size="11.5" fill="var(--on-surface)">AGENT / TOOL-CALLING PATTERN</text>
+              </g>
+
+              <!-- Path 3: Multimodal -->
+              <g class="svg-node" id="dt-path-multi" onclick="selectDecisionPath('multi')">
+                <rect x="242" y="114" width="290" height="38" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                <text x="254" y="137" font-family="var(--font-body)" font-weight="600" font-size="12" fill="var(--on-surface)">Works with text + images or audio?</text>
+                <line x1="532" y1="133" x2="578" y2="133" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                <rect x="582" y="114" width="282" height="38" fill="var(--surface-container)" stroke="var(--data-4)"/>
+                <text x="594" y="137" font-family="var(--font-label)" font-size="11.5" fill="var(--on-surface)">MULTIMODAL PATTERN</text>
+              </g>
+
+              <!-- Path 4: Batch -->
+              <g class="svg-node" id="dt-path-batch" onclick="selectDecisionPath('batch')">
+                <rect x="242" y="164" width="290" height="38" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                <text x="254" y="187" font-family="var(--font-body)" font-weight="600" font-size="12" fill="var(--on-surface)">High-volume asynchronous processing?</text>
+                <line x1="532" y1="183" x2="578" y2="183" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                <rect x="582" y="164" width="282" height="38" fill="var(--surface-container)" stroke="var(--on-surface)"/>
+                <text x="594" y="187" font-family="var(--font-label)" font-size="11.5" fill="var(--on-surface)">BATCH (SQS + STEP FUNCTIONS)</text>
+              </g>
+
+              <!-- Path 5: Direct FM -->
+              <g class="svg-node" id="dt-path-direct" onclick="selectDecisionPath('direct')">
+                <rect x="242" y="214" width="290" height="38" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+                <text x="254" y="237" font-family="var(--font-body)" font-weight="600" font-size="12" fill="var(--on-surface)">Generic or supplied PDF, no retrieval?</text>
+                <line x1="532" y1="233" x2="578" y2="233" stroke="var(--data-context)" stroke-width="2" marker-end="url(#arrow-gray)"/>
+                <rect x="582" y="214" width="282" height="38" fill="var(--surface-container)" stroke="var(--data-1)"/>
+                <text x="594" y="237" font-family="var(--font-label)" font-size="11.5" fill="var(--on-surface)">DIRECT FM API (API GW + LAMBDA)</text>
+              </g>
+            </svg>
+          </div>
+          <div class="diagram-readout" id="dt-readout">
+            <strong>Selected Rule — RAG:</strong> If answers must come from your own documents, choose RAG (S3 + vector store + Bedrock), not direct FM.
+          </div>
+        </figure>
+      </section>
+
+      <!-- SECTION 7: QUICK SELF-CHECK -->
+      <section id="quick-self-check" class="study-section">
+        <div class="section-head">
+          <p class="label">07 · Concept Verification</p>
+          <h2 class="headline"><strong>Quick self-check</strong></h2>
+        </div>
+
+        <div class="qa-toolbar">
+          <div>
+            <p class="label">Study Mode Controls</p>
+            <p class="diagram-caption" id="qa-progress">All 8 answers visible · 0 / 8 marked reviewed</p>
+          </div>
+          <div class="diagram-controls">
+            <button type="button" class="btn btn-primary" id="qa-mode-btn" onclick="toggleSelfTestMode()">Switch to Self-Test Mode (Hide Answers)</button>
+            <button type="button" class="btn btn-ghost" onclick="resetSelfCheck()">Reset checks</button>
+          </div>
+        </div>
+
+        <div class="qa-grid">
+          <article class="qa-card" id="qa-card-1">
+            <p class="qa-question"><strong>Q1. What three things does a GenAI solution design match?</strong></p>
+            <p class="qa-answer" id="qa-ans-1"><strong>A:</strong> Business problem, constraints (latency, cost, security, Region, data types), and the right GenAI pattern plus AWS services.</p>
+            <div class="qa-card-actions">
+              <button type="button" class="btn btn-ghost" onclick="revealSingleAnswer(1)">Toggle answer</button>
+              <button type="button" class="btn btn-secondary" id="qa-rev-1" onclick="toggleReviewed(1)">Mark reviewed</button>
+            </div>
+          </article>
+
+          <article class="qa-card" id="qa-card-2">
+            <p class="qa-question"><strong>Q2. When is a direct FM API architecture enough?</strong></p>
+            <p class="qa-answer" id="qa-ans-2"><strong>A:</strong> When the answer does not depend on internal data — e.g., generic summarization, rewriting, marketing content.</p>
+            <div class="qa-card-actions">
+              <button type="button" class="btn btn-ghost" onclick="revealSingleAnswer(2)">Toggle answer</button>
+              <button type="button" class="btn btn-secondary" id="qa-rev-2" onclick="toggleReviewed(2)">Mark reviewed</button>
+            </div>
+          </article>
+
+          <article class="qa-card" id="qa-card-3">
+            <p class="qa-question"><strong>Q3. Which service choices form the vector store in a RAG architecture?</strong></p>
+            <p class="qa-answer" id="qa-ans-3"><strong>A:</strong> OpenSearch Service with vector search, Aurora with pgvector, or Bedrock Knowledge Bases.</p>
+            <div class="qa-card-actions">
+              <button type="button" class="btn btn-ghost" onclick="revealSingleAnswer(3)">Toggle answer</button>
+              <button type="button" class="btn btn-secondary" id="qa-rev-3" onclick="toggleReviewed(3)">Mark reviewed</button>
+            </div>
+          </article>
+
+          <article class="qa-card" id="qa-card-4">
+            <p class="qa-question"><strong>Q4. What does AWS AppConfig store in a GenAI design?</strong></p>
+            <p class="qa-answer" id="qa-ans-4"><strong>A:</strong> Configuration such as which model to use, temperature, and feature flags.</p>
+            <div class="qa-card-actions">
+              <button type="button" class="btn btn-ghost" onclick="revealSingleAnswer(4)">Toggle answer</button>
+              <button type="button" class="btn btn-secondary" id="qa-rev-4" onclick="toggleReviewed(4)">Mark reviewed</button>
+            </div>
+          </article>
+
+          <article class="qa-card" id="qa-card-5">
+            <p class="qa-question"><strong>Q5. Which services handle auditing vs. observability?</strong></p>
+            <p class="qa-answer" id="qa-ans-5"><strong>A:</strong> CloudTrail audits access; CloudWatch gives metrics and logs; X-Ray traces performance.</p>
+            <div class="qa-card-actions">
+              <button type="button" class="btn btn-ghost" onclick="revealSingleAnswer(5)">Toggle answer</button>
+              <button type="button" class="btn btn-secondary" id="qa-rev-5" onclick="toggleReviewed(5)">Mark reviewed</button>
+            </div>
+          </article>
+
+          <article class="qa-card" id="qa-card-6">
+            <p class="qa-question"><strong>Q6. Which service authenticates users calling the API?</strong></p>
+            <p class="qa-answer" id="qa-ans-6"><strong>A:</strong> Amazon Cognito.</p>
+            <div class="qa-card-actions">
+              <button type="button" class="btn btn-ghost" onclick="revealSingleAnswer(6)">Toggle answer</button>
+              <button type="button" class="btn btn-secondary" id="qa-rev-6" onclick="toggleReviewed(6)">Mark reviewed</button>
+            </div>
+          </article>
+
+          <article class="qa-card" id="qa-card-7">
+            <p class="qa-question"><strong>Q7. Which pattern lets the model call APIs or databases to take actions?</strong></p>
+            <p class="qa-answer" id="qa-ans-7"><strong>A:</strong> Agent / tool-calling.</p>
+            <div class="qa-card-actions">
+              <button type="button" class="btn btn-ghost" onclick="revealSingleAnswer(7)">Toggle answer</button>
+              <button type="button" class="btn btn-secondary" id="qa-rev-7" onclick="toggleReviewed(7)">Mark reviewed</button>
+            </div>
+          </article>
+
+          <article class="qa-card" id="qa-card-8">
+            <p class="qa-question"><strong>Q8. What is Bedrock&rsquo;s role in one sentence?</strong></p>
+            <p class="qa-answer" id="qa-ans-8"><strong>A:</strong> A fully managed service that invokes FMs and embedding models from multiple providers through a unified API.</p>
+            <div class="qa-card-actions">
+              <button type="button" class="btn btn-ghost" onclick="revealSingleAnswer(8)">Toggle answer</button>
+              <button type="button" class="btn btn-secondary" id="qa-rev-8" onclick="toggleReviewed(8)">Mark reviewed</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="doc-footer">
+    Source material: <em>AWS Certified Generative AI Developer Professional (AIP-C01) Study Guide</em> – Tutorials Dojo, Chapter 1.1.1, pages 51–59. Interactive architectural schematics added below topics for study comprehension.
+  </footer>
+
+  <script>
+    // Mental Model Stage Selector (Figure 1)
+    var mentalStageNotes = [
+      `<strong>Stage 1 — Business problem:</strong> Clarify who the users are, what they are trying to do, and what measurable outcome defines success before evaluating any FM.`,
+      `<strong>Stage 2 — Constraints:</strong> Evaluate latency (near real-time vs. batch), data formats & confidentiality, security/compliance (PII, healthcare, financial), Region/HA rules, and cost.`,
+      `<strong>Stage 3 — GenAI pattern:</strong> Map the problem and constraints to one of the five patterns: Direct FM invocation, RAG, Agent / tool-calling, Multimodal, or Batch processing.`,
+      `<strong>Stage 4 — AWS services:</strong> Assemble the right-sized AWS stack (Bedrock, API Gateway, Lambda, Step Functions, S3, Vector DBs, AppConfig, KMS, CloudWatch, CloudTrail).`
+    ];
+
+    function selectMentalStage(idx) {
+      for (var i = 0; i < 4; i++) {
+        var btn = document.getElementById(`mm-btn-${i}`);
+        var node = document.getElementById(`mm-node-${i}`);
+        if (btn) btn.classList.toggle('is-selected', i === idx);
+        if (node) node.classList.toggle('svg-dimmed', i !== idx);
+      }
+      var readout = document.getElementById('mm-readout');
+      if (readout && mentalStageNotes[idx]) {
+        readout.innerHTML = mentalStageNotes[idx];
+      }
+    }
+
+    // Five GenAI Patterns Selector (Figure 4)
+    var patternNotes = {
+      all: `<strong>All 5 patterns:</strong> Click any pattern row or button above to isolate its pipeline and see when the exam expects it.`,
+      0: `<strong>1. Direct FM invocation:</strong> App calls a foundation model with a prompt, no external retrieval. Ideal for generic summarization, rewriting, or marketing content.`,
+      1: `<strong>2. Retrieval-Augmented Generation (RAG):</strong> Retrieves relevant chunks from your data (e.g., S3 + vector store) and injects them into the prompt. Essential for internal docs.`,
+      2: `<strong>3. Agent / tool-calling:</strong> Model can call APIs, databases, or tools to act or gather more data beyond static retrieval.`,
+      3: `<strong>4. Multimodal:</strong> Works with more than one modality (e.g., text + images, text + audio).`,
+      4: `<strong>5. Batch processing:</strong> Processes large volumes asynchronously, often via scheduled or event-driven pipelines (SQS + Step Functions).`
+    };
+
+    function selectPattern(choice) {
+      var keys = ['all', 0, 1, 2, 3, 4];
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var btn = document.getElementById(`pat-btn-${k}`);
+        if (btn) btn.classList.toggle('is-selected', k === choice);
+      }
+      for (var r = 0; r < 5; r++) {
+        var row = document.getElementById(`pat-row-${r}`);
+        if (row) {
+          var dim = choice !== 'all' && choice !== r;
+          row.classList.toggle('svg-dimmed', dim);
+        }
+      }
+      var readout = document.getElementById('pat-readout');
+      if (readout && patternNotes[choice]) {
+        readout.innerHTML = patternNotes[choice];
+      }
+    }
+
+    // Direct FM Architecture Walkthrough (Figure 6)
+    var directAdditionsOn = true;
+    var directStepNotes = {
+      all: `<strong>Full Direct FM Flow:</strong> Client → API Gateway → Lambda (sanitize, prompt, post-process) → Amazon Bedrock → Response, with CloudWatch logs/metrics and optional Cognito, KMS, and X-Ray.`,
+      1: `<strong>Step 1:</strong> Client (web, mobile, internal tool) calls an API Gateway endpoint.`,
+      2: `<strong>Step 2:</strong> API Gateway forwards to AWS Lambda.`,
+      3: `<strong>Step 3:</strong> Lambda validates/sanitizes input, builds the prompt combining system instructions + user input, and calls Amazon Bedrock.`,
+      4: `<strong>Step 4:</strong> Bedrock returns the model output to Lambda.`,
+      5: `<strong>Step 5:</strong> Lambda post-processes (JSON formatting, length limits) and returns via API Gateway.`,
+      6: `<strong>Step 6:</strong> CloudWatch captures logs and metrics for Lambda and Bedrock invocations (latency, error counts).`
+    };
+
+    function setDirectStep(step) {
+      var buttons = ['all', 1, 2, 3, 4, 5, 6];
+      for (var i = 0; i < buttons.length; i++) {
+        var b = document.getElementById(`dfm-step-${buttons[i]}`);
+        if (b) b.classList.toggle('is-selected', buttons[i] === step);
+      }
+
+      var map = {
+        'dfm-node-client': step === 'all' || step === 1 || step === 5,
+        'dfm-edge-1': step === 'all' || step === 1,
+        'dfm-node-apigw': step === 'all' || step === 1 || step === 2 || step === 5,
+        'dfm-edge-2': step === 'all' || step === 2,
+        'dfm-node-lambda': step === 'all' || step === 2 || step === 3 || step === 4 || step === 5 || step === 6,
+        'dfm-edge-3': step === 'all' || step === 3,
+        'dfm-node-bedrock': step === 'all' || step === 3 || step === 4 || step === 6,
+        'dfm-edge-4': step === 'all' || step === 4,
+        'dfm-edge-5': step === 'all' || step === 5,
+        'dfm-node-cw': step === 'all' || step === 6
+      };
+
+      for (var id in map) {
+        if (Object.prototype.hasOwnProperty.call(map, id)) {
+          var el = document.getElementById(id);
+          if (el) el.classList.toggle('svg-dimmed', !map[id]);
+        }
+      }
+
+      var readout = document.getElementById('dfm-readout');
+      if (readout && directStepNotes[step]) {
+        readout.innerHTML = directStepNotes[step];
+      }
+    }
+
+    function toggleDirectAdditions() {
+      directAdditionsOn = !directAdditionsOn;
+      var btn = document.getElementById('dfm-toggle-add');
+      if (btn) btn.textContent = directAdditionsOn ? `Additions: ON` : `Additions: OFF`;
+      var ids = ['dfm-add-cognito', 'dfm-add-kms', 'dfm-add-xray'];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el) el.classList.toggle('svg-hidden', !directAdditionsOn);
+      }
+    }
+
+    // RAG Architecture Controls (Figure 7)
+    var ragVarsOn = true;
+    var ragNotes = {
+      all: `<strong>RAG Architecture:</strong> Separates offline document ingestion (S3 → chunk/embed → vector store) from runtime query execution (embed question → retrieve top chunks → Bedrock FM).`,
+      ingest: `<strong>Phase A — Ingestion (Steps 1–3):</strong> S3 stores raw docs; Lambda, Glue, or SageMaker Processing extracts, chunks, and embeds with Titan via Bedrock into OpenSearch, Aurora pgvector, or Bedrock Knowledge Bases.`,
+      query: `<strong>Phase B — Query Time (Steps 4–7):</strong> Client → API Gateway → Lambda embeds the question, retrieves top chunks, builds the RAG prompt, calls Bedrock, and logs/audits via CloudWatch & CloudTrail.`
+    };
+
+    function setRagView(view) {
+      var views = ['all', 'ingest', 'query'];
+      for (var i = 0; i < views.length; i++) {
+        var b = document.getElementById(`rag-phase-${views[i]}`);
+        if (b) b.classList.toggle('is-selected', views[i] === view);
+      }
+      var ingestLane = document.getElementById('rag-lane-ingest');
+      var queryLane = document.getElementById('rag-lane-query');
+      if (ingestLane) ingestLane.classList.toggle('svg-dimmed', view === 'query');
+      if (queryLane) queryLane.classList.toggle('svg-dimmed', view === 'ingest');
+      var readout = document.getElementById('rag-readout');
+      if (readout && ragNotes[view]) {
+        readout.innerHTML = ragNotes[view];
+      }
+    }
+
+    function toggleRagVars() {
+      ragVarsOn = !ragVarsOn;
+      var btn = document.getElementById('rag-toggle-vars');
+      if (btn) btn.textContent = ragVarsOn ? `Variations: ON` : `Variations: OFF`;
+      var grp = document.getElementById('rag-vars-group');
+      if (grp) grp.classList.toggle('svg-hidden', !ragVarsOn);
+    }
+
+    // Services Table Filter
+    var currentServiceCategory = 'all';
+
+    function setServiceCategory(cat) {
+      currentServiceCategory = cat;
+      var cats = ['all', 'models', 'data', 'sec'];
+      for (var i = 0; i < cats.length; i++) {
+        var btn = document.getElementById(`svc-cat-${cats[i]}`);
+        if (btn) btn.classList.toggle('is-selected', cats[i] === cat);
+      }
+      filterServicesTable();
+    }
+
+    function filterServicesTable() {
+      var input = document.getElementById('service-search');
+      var table = document.getElementById('services-table');
+      var status = document.getElementById('service-filter-status');
+      if (!table) return;
+      var query = input ? input.value.trim().toLowerCase() : '';
+      var rows = table.querySelectorAll('tbody tr');
+      var visibleCount = 0;
+
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var rowCat = row.getAttribute('data-cat') || '';
+        var rowText = row.textContent.toLowerCase();
+        var catMatch = currentServiceCategory === 'all' || rowCat === currentServiceCategory;
+        var textMatch = !query || rowText.indexOf(query) !== -1;
+        var show = catMatch && textMatch;
+        row.style.display = show ? '' : 'none';
+        if (show) visibleCount++;
+      }
+
+      if (status) {
+        status.textContent = `Showing ${visibleCount} of ${rows.length} services from Chapter 1.1.1.`;
+      }
+    }
+
+    // Exam Decision Flowchart (Figure 12)
+    var decisionNotes = {
+      rag: `<strong>Selected Rule — RAG:</strong> If answers must come from your own documents, choose RAG (S3 + vector store + Bedrock), not direct FM.`,
+      agent: `<strong>Selected Rule — Agent / tool-calling:</strong> Need to call APIs, query databases, or take actions → agent / tool-calling pattern.`,
+      multi: `<strong>Selected Rule — Multimodal:</strong> Text + images or audio → multimodal pattern.`,
+      batch: `<strong>Selected Rule — Batch processing:</strong> High-volume asynchronous document processing → batch pattern (SQS + Step Functions).`,
+      direct: `<strong>Selected Rule — Direct FM API:</strong> If content is generic (rewriting, summarizing a supplied PDF, marketing text), direct FM API is enough. Do not add OpenSearch, Aurora pgvector, or Knowledge Bases.`
+    };
+
+    function selectDecisionPath(pathKey) {
+      var keys = ['rag', 'agent', 'multi', 'batch', 'direct'];
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var btn = document.getElementById(`dt-btn-${k}`);
+        var node = document.getElementById(`dt-path-${k}`);
+        if (btn) btn.classList.toggle('is-selected', k === pathKey);
+        if (node) node.classList.toggle('svg-dimmed', k !== pathKey);
+      }
+      var readout = document.getElementById('dt-readout');
+      if (readout && decisionNotes[pathKey]) {
+        readout.innerHTML = decisionNotes[pathKey];
+      }
+    }
+
+    // Quick Self-Check Interactive Study Mode
+    var selfTestMode = false;
+    var reviewedState = {};
+
+    function updateSelfCheckSummary() {
+      var count = 0;
+      for (var i = 1; i <= 8; i++) {
+        if (reviewedState[i]) count++;
+      }
+      var prog = document.getElementById('qa-progress');
+      if (prog) {
+        var modeLabel = selfTestMode ? `Self-test mode active (click Toggle answer to reveal)` : `All 8 answers visible`;
+        prog.textContent = `${modeLabel} · ${count} / 8 marked reviewed`;
+      }
+    }
+
+    function toggleSelfTestMode() {
+      selfTestMode = !selfTestMode;
+      var btn = document.getElementById('qa-mode-btn');
+      if (btn) {
+        btn.textContent = selfTestMode ? `Show All Answers` : `Switch to Self-Test Mode (Hide Answers)`;
+      }
+      for (var i = 1; i <= 8; i++) {
+        var ans = document.getElementById(`qa-ans-${i}`);
+        if (ans) ans.classList.toggle('is-hidden', selfTestMode);
+      }
+      updateSelfCheckSummary();
+    }
+
+    function revealSingleAnswer(num) {
+      var ans = document.getElementById(`qa-ans-${num}`);
+      if (ans) ans.classList.toggle('is-hidden');
+    }
+
+    function toggleReviewed(num) {
+      reviewedState[num] = !reviewedState[num];
+      var card = document.getElementById(`qa-card-${num}`);
+      var btn = document.getElementById(`qa-rev-${num}`);
+      if (card) card.classList.toggle('is-checked', !!reviewedState[num]);
+      if (btn) {
+        btn.textContent = reviewedState[num] ? `Reviewed` : `Mark reviewed`;
+        btn.classList.toggle('btn-primary', !!reviewedState[num]);
+        btn.classList.toggle('btn-secondary', !reviewedState[num]);
+      }
+      updateSelfCheckSummary();
+    }
+
+    function resetSelfCheck() {
+      selfTestMode = false;
+      reviewedState = {};
+      var modeBtn = document.getElementById('qa-mode-btn');
+      if (modeBtn) modeBtn.textContent = `Switch to Self-Test Mode (Hide Answers)`;
+      for (var i = 1; i <= 8; i++) {
+        var ans = document.getElementById(`qa-ans-${i}`);
+        var card = document.getElementById(`qa-card-${i}`);
+        var btn = document.getElementById(`qa-rev-${i}`);
+        if (ans) ans.classList.remove('is-hidden');
+        if (card) card.classList.remove('is-checked');
+        if (btn) {
+          btn.textContent = `Mark reviewed`;
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-secondary');
+        }
+      }
+      updateSelfCheckSummary();
+    }
+
+    // Chapter audio playback speed
+    (function initAudioSpeed() {
+      var audio = document.getElementById('chapter-audio');
+      var speed = document.getElementById('playback-speed');
+      if (!audio || !speed) return;
+      audio.playbackRate = parseFloat(speed.value);
+      speed.addEventListener('change', function() {
+        audio.playbackRate = parseFloat(speed.value);
+      });
+    })();
+
+    // Active Side-Nav Highlight on Scroll
+    (function initScrollSpy() {
+      var links = document.querySelectorAll('.side-nav-link');
+      if (!links.length || typeof IntersectionObserver === 'undefined') return;
+      var targets = [];
+      for (var i = 0; i < links.length; i++) {
+        var href = links[i].getAttribute('href');
+        if (href && href.charAt(0) === '#') {
+          var targetEl = document.getElementById(href.slice(1));
+          if (targetEl) targets.push({ id: href.slice(1), el: targetEl, link: links[i] });
+        }
+      }
+      var observer = new IntersectionObserver(function(entries) {
+        for (var j = 0; j < entries.length; j++) {
+          if (entries[j].isIntersecting) {
+            var activeId = entries[j].target.id;
+            for (var k = 0; k < targets.length; k++) {
+              targets[k].link.classList.toggle('is-active', targets[k].id === activeId);
+            }
+          }
+        }
+      }, { rootMargin: '-15% 0px -70% 0px', threshold: 0.05 });
+
+      for (var m = 0; m < targets.length; m++) {
+        observer.observe(targets[m].el);
+      }
+    })();
+  </script>
+</body>
+</html>
