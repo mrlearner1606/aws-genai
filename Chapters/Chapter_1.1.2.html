@@ -1,0 +1,2731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Chapter 1.1.2 – Developing Proof-of-Concept Implementations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared semantic tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8e6a00;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --focus: #0f62fe;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.125rem, 1.35rem + 2.6vw, 3.375rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.0625rem);
+      --subhead-size: clamp(1.1875rem, 1.08rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4, h5 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 68ch;
+    }
+
+    ul, ol {
+      margin: 0 0 var(--space-md) 0;
+      padding-left: var(--space-lg);
+      max-width: 68ch;
+    }
+
+    li {
+      margin-bottom: var(--space-sm);
+    }
+
+    li > ul {
+      margin-top: var(--space-sm);
+      margin-bottom: 0;
+    }
+
+    /* Mono labels */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+    }
+
+    .mono-inline {
+      font-family: var(--font-label);
+      font-size: 0.9em;
+      background: var(--surface-container);
+      padding: 0.1em 0.35em;
+      border-radius: var(--rounded);
+    }
+
+    /* Masthead / Header */
+    .doc-header {
+      border-bottom: var(--rule);
+      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .doc-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .doc-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 500;
+      border-radius: var(--rounded-full);
+    }
+
+    .doc-title {
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin-bottom: var(--space-md);
+      max-width: 24ch;
+    }
+
+    .doc-title strong {
+      font-weight: 600;
+    }
+
+    .doc-source {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 72ch;
+    }
+
+    /* Left Index Rail */
+    .side-rail {
+      align-self: start;
+      padding-top: var(--space-sm);
+    }
+
+    .side-nav-label {
+      display: block;
+      margin-bottom: var(--space-sm);
+      padding-left: var(--space-sm);
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      border-left: var(--rule);
+    }
+
+    .side-nav a {
+      display: block;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-size: 0.875rem;
+      line-height: 1.35;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .side-nav a:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container);
+    }
+
+    .side-nav a.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-left: var(--indicator);
+      background-color: var(--surface-container);
+    }
+
+    .side-rail-summary {
+      margin-top: var(--space-lg);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--indicator);
+    }
+
+    .side-rail-summary .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.75rem;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+
+    .side-rail-summary p {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Main Content Column */
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+      padding-bottom: var(--space-3xl);
+    }
+
+    .chapter-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .section-head h2 {
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+    }
+
+    .section-head h2 strong {
+      font-weight: 600;
+    }
+
+    .subtopic {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+    }
+
+    .subtopic + .subtopic {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+    }
+
+    .subtopic h3 {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Callout / Big Idea strip */
+    .mental-model-strip {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      max-width: 68ch;
+    }
+
+    .mental-model-strip p {
+      margin: 0;
+    }
+
+    .prompt-quote {
+      background: var(--surface-container);
+      border-left: 3px solid var(--data-2);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+      margin-top: var(--space-sm);
+    }
+
+    /* Carbon Data Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-bottom: var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+
+    thead th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline);
+    }
+
+    tbody tr {
+      border-bottom: var(--rule);
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    tbody td:first-child {
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Figure / Diagram Panels */
+    .figure-panel {
+      margin: var(--space-xs) 0 0 0;
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: 0;
+      container-type: inline-size;
+    }
+
+    .figure-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+    }
+
+    .figure-title {
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .figure-svg-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+
+    .figure-svg-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .figure-caption {
+      margin-top: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    /* Interactive Controls inside Figures */
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .carbon-tab-btn {
+      min-height: 40px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      border: none;
+      border-bottom: 2px solid var(--outline-variant);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .carbon-tab-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .carbon-tab-btn[aria-pressed="true"] {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+      background: var(--background);
+    }
+
+    .carbon-btn {
+      min-height: 40px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: none;
+      border-radius: 0;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .carbon-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .carbon-btn--secondary {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .carbon-btn--secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .stage-readout {
+      background: var(--background);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      margin-top: var(--space-sm);
+      font-size: 0.875rem;
+    }
+
+    /* Interactive Calculator inside Ticket PoC Figure */
+    .calc-panel {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-group label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .field-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 84px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .field-input, .field-select {
+      height: 40px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      border-radius: 0;
+      width: 100%;
+    }
+
+    .field-select {
+      padding-right: var(--space-lg);
+    }
+
+    .field-range {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: 2px solid var(--outline-variant);
+    }
+
+    .kpi-tile--primary {
+      border-bottom: var(--indicator);
+    }
+
+    .kpi-tile .kpi-val {
+      font-family: var(--font-label);
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+    }
+
+    .kpi-tile .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Exam rules list */
+    .rules-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      max-width: 68ch;
+    }
+
+    .rule-item {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--primary);
+    }
+
+    .rule-item--trap {
+      border-left: 3px solid var(--warning);
+    }
+
+    .rule-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin-top: 2px;
+      color: var(--primary);
+    }
+
+    .rule-item--trap .rule-icon {
+      color: var(--warning);
+    }
+
+    /* Self-Check Q&A */
+    .qa-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      max-width: 68ch;
+    }
+
+    .qa-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 2px solid var(--outline-variant);
+    }
+
+    .qa-card.is-mastered {
+      border-left: 3px solid var(--tertiary);
+    }
+
+    .qa-question {
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
+    }
+
+    .qa-answer {
+      margin-bottom: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--rule);
+    }
+
+    .qa-answer.is-masked {
+      color: transparent;
+      user-select: none;
+      background: var(--surface-container-high);
+      position: relative;
+    }
+
+    .qa-answer.is-masked::after {
+      content: 'Answer hidden in study mode — click Reveal Answer below';
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-md);
+    }
+
+    .qa-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .qa-mini-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      cursor: pointer;
+    }
+
+    .qa-mini-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    .qa-mini-btn[aria-pressed="true"] {
+      background: var(--positive-container);
+      border-color: var(--tertiary);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Interactive SVG Node styling */
+    .svg-interactive-node {
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .svg-interactive-node:hover {
+      opacity: 0.88;
+    }
+
+    /* CloudWatch Interactive Telemetry */
+    .cw-readout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    .cw-stat {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm);
+    }
+
+    .cw-stat-val {
+      font-family: var(--font-label);
+      font-size: 1.125rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      margin-top: 2px;
+    }
+
+    /* Chapter Audio Player (top of header) */
+    .audio-player {
+      /* The study-guide CSS forces header{position:static}, so the panel
+         sits in the header's normal flow, right-aligned. */
+      position: static;
+      width: min(100%, 320px);
+      margin: 0 0 var(--space-lg) auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      background-color: var(--surface-container);
+      border-top: var(--indicator);
+      padding: var(--space-sm) var(--space-md) var(--space-md);
+    }
+
+    .audio-player .mono-label {
+      margin: 0;
+    }
+
+    .audio-player audio {
+      width: 100%;
+      height: 40px;
+    }
+
+    .audio-hint {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .audio-speed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .audio-speed-row label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .audio-speed {
+      height: 32px;
+      min-width: 110px;
+      padding: 0 var(--space-sm);
+      background: var(--background);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: 1px solid var(--outline);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 820px) {
+      .page-grid {
+        grid-template-columns: 180px minmax(0, 1fr);
+        gap: var(--space-lg);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-md);
+      }
+      aside {
+        display: none;
+      }
+      .doc-header {
+        padding: var(--space-lg) var(--space-md) var(--space-md);
+      }
+      body {
+        padding: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="doc-header">
+    <aside class="audio-player" aria-label="Chapter 1.1.2 audio">
+      <p class="mono-label">Chapter 1.1.2 audio</p>
+      <audio id="chapter-audio" controls preload="metadata" src="Chapter_1.1.2.mp3">
+        Your browser does not support the audio element.
+      </audio>
+      <p class="audio-hint">Space: play / pause &middot; &larr; / &rarr;: &plusmn;5 seconds &middot; X: faster &middot; Z: 1&times; speed</p>
+      <div class="audio-speed-row">
+        <label for="playback-speed">Playback speed</label>
+        <select id="playback-speed" class="audio-speed">
+          <option value="0.5">0.5&times;</option>
+          <option value="0.75">0.75&times;</option>
+          <option value="1" selected>1&times; (normal)</option>
+          <option value="1.25">1.25&times;</option>
+          <option value="1.5">1.5&times;</option>
+          <option value="1.75">1.75&times;</option>
+          <option value="2">2&times;</option>
+        </select>
+      </div>
+    </aside>
+    <div class="doc-meta-bar">
+      <span class="mono-label">AIP-C01 Exam Study Notes</span>
+      <span class="doc-tag">Chapter 1.1.2</span>
+      <span class="mono-label">Pages 60–66</span>
+    </div>
+    <h1 class="doc-title">Chapter 1.1.2 – <strong>Developing Proof-of-Concept Implementations</strong></h1>
+    <p class="doc-source">Source: <em>AWS Certified Generative AI Developer Professional (AIP-C01) Study Guide</em> – Tutorials Dojo, Chapter 1.1.2, pages 60–66.</p>
+  </header>
+
+  <div class="page-grid">
+    <aside class="side-rail" aria-label="Chapter contents">
+      <span class="mono-label side-nav-label">Contents</span>
+      <nav class="side-nav" id="side-nav">
+        <a href="#big-idea" class="is-active">Big idea</a>
+        <a href="#core-concepts">Core concepts</a>
+        <a href="#deep-dives">Deep dives</a>
+        <a href="#services-tools">Services / tools list</a>
+        <a href="#use-cases">Use cases</a>
+        <a href="#exam-traps">Exam traps &amp; decision rules</a>
+        <a href="#quick-self-check">Quick self-check</a>
+      </nav>
+
+      <div class="side-rail-summary">
+        <span class="mono-label">Self-Check Progress</span>
+        <div class="key-value" id="rail-mastery-count">0 / 8</div>
+        <p>Questions marked reviewed in Quick self-check.</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- SECTION 1: BIG IDEA -->
+      <section class="chapter-section" id="big-idea">
+        <div class="section-head">
+          <span class="mono-label">01 / Thesis</span>
+          <h2><strong>Big idea</strong></h2>
+        </div>
+
+        <p>Even with a solid architecture on paper, do not jump straight to full-scale deployment. Build a <strong>technical proof of concept (PoC)</strong> to validate your assumptions first.</p>
+
+        <div class="mental-model-strip">
+          <p>Mental model: <strong>Architecture on paper → Focused PoC → Measure quality, latency, cost → Decide: tune prompt, switch model, add RAG, or scale.</strong></p>
+        </div>
+
+        <figure class="figure-panel">
+          <div class="figure-header">
+            <span class="figure-title">PoC Validation Mental Model Loop</span>
+            <span class="mono-label">Figure 1.1 · Interactive Stage Inspector</span>
+          </div>
+          <div class="control-row" role="group" aria-label="Select mental model stage">
+            <button type="button" class="carbon-tab-btn" id="mm-btn-1" aria-pressed="true" onclick="selectMentalStage(1)">1. Architecture on paper</button>
+            <button type="button" class="carbon-tab-btn" id="mm-btn-2" aria-pressed="false" onclick="selectMentalStage(2)">2. Focused PoC</button>
+            <button type="button" class="carbon-tab-btn" id="mm-btn-3" aria-pressed="false" onclick="selectMentalStage(3)">3. Measure</button>
+            <button type="button" class="carbon-tab-btn" id="mm-btn-4" aria-pressed="false" onclick="selectMentalStage(4)">4. Decide</button>
+          </div>
+          <div class="figure-svg-box">
+            <svg viewBox="0 0 860 270" role="img" aria-label="Flowchart from Architecture on paper to Focused PoC to Measure quality, latency, cost to Decide outcomes">
+              <defs>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"></path>
+                </marker>
+                <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-context)"></path>
+                </marker>
+              </defs>
+
+              <!-- Stage 1 -->
+              <g class="svg-interactive-node" onclick="selectMentalStage(1)">
+                <rect id="mm-box-1" x="16" y="34" width="175" height="92" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"></rect>
+                <text x="28" y="58" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">STEP 01</text>
+                <text x="28" y="82" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="var(--on-surface)">Architecture</text>
+                <text x="28" y="102" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="var(--on-surface)">on paper</text>
+              </g>
+
+              <line x1="191" y1="80" x2="225" y2="80" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"></line>
+
+              <!-- Stage 2 -->
+              <g class="svg-interactive-node" onclick="selectMentalStage(2)">
+                <rect id="mm-box-2" x="228" y="34" width="175" height="92" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"></rect>
+                <text x="240" y="58" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">STEP 02</text>
+                <text x="240" y="82" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="var(--on-surface)">Focused</text>
+                <text x="240" y="102" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="var(--on-surface)">PoC</text>
+              </g>
+
+              <line x1="403" y1="80" x2="437" y2="80" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"></line>
+
+              <!-- Stage 3 -->
+              <g class="svg-interactive-node" onclick="selectMentalStage(3)">
+                <rect id="mm-box-3" x="440" y="34" width="190" height="92" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"></rect>
+                <text x="452" y="58" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">STEP 03</text>
+                <text x="452" y="80" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">Measure quality,</text>
+                <text x="452" y="100" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">latency, cost</text>
+              </g>
+
+              <line x1="630" y1="80" x2="664" y2="80" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"></line>
+
+              <!-- Stage 4 -->
+              <g class="svg-interactive-node" onclick="selectMentalStage(4)">
+                <rect id="mm-box-4" x="667" y="34" width="175" height="92" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"></rect>
+                <text x="679" y="58" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">STEP 04</text>
+                <text x="679" y="82" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="var(--on-surface)">Decide</text>
+                <text x="679" y="102" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Iterate or scale</text>
+              </g>
+
+              <!-- Decision branches -->
+              <line x1="754" y1="126" x2="754" y2="152" stroke="var(--data-context)" stroke-width="1.5"></line>
+              <line x1="295" y1="152" x2="795" y2="152" stroke="var(--data-context)" stroke-width="1.5"></line>
+
+              <rect x="235" y="168" width="120" height="42" fill="var(--surface-container)" stroke="var(--data-2)" stroke-width="1.5"></rect>
+              <text x="295" y="193" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Tune prompt</text>
+              <line x1="295" y1="152" x2="295" y2="168" stroke="var(--data-context)" stroke-width="1.5"></line>
+
+              <rect x="372" y="168" width="126" height="42" fill="var(--surface-container)" stroke="var(--data-2)" stroke-width="1.5"></rect>
+              <text x="435" y="193" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Switch model</text>
+              <line x1="435" y1="152" x2="435" y2="168" stroke="var(--data-context)" stroke-width="1.5"></line>
+
+              <rect x="515" y="168" width="112" height="42" fill="var(--surface-container)" stroke="var(--data-3)" stroke-width="1.5"></rect>
+              <text x="571" y="193" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Add RAG</text>
+              <line x1="571" y1="152" x2="571" y2="168" stroke="var(--data-context)" stroke-width="1.5"></line>
+
+              <rect x="735" y="168" width="107" height="42" fill="var(--positive-container)" stroke="var(--tertiary)" stroke-width="1.5"></rect>
+              <text x="788" y="193" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Scale</text>
+              <line x1="788" y1="152" x2="788" y2="168" stroke="var(--tertiary)" stroke-width="1.5"></line>
+
+              <!-- Iteration return loop -->
+              <path d="M 435 210 L 435 244 L 315 244 L 315 128" fill="none" stroke="var(--data-context)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-gray)"></path>
+              <text x="375" y="258" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">RE-TEST IN FOCUSED PoC</text>
+            </svg>
+          </div>
+          <div class="stage-readout" id="mm-readout">
+            <strong>1. Architecture on paper:</strong> Treat design assumptions as hypotheses before committing engineering time or production infrastructure.
+          </div>
+          <figcaption class="figure-caption">Visualizing the iterative loop: validate assumptions cheaply in a focused PoC before scaling or investing in full pipelines.</figcaption>
+        </figure>
+      </section>
+
+      <!-- SECTION 2: CORE CONCEPTS -->
+      <section class="chapter-section" id="core-concepts">
+        <div class="section-head">
+          <span class="mono-label">02 / Foundations</span>
+          <h2><strong>Core concepts</strong></h2>
+        </div>
+
+        <!-- Subtopic 2.1 -->
+        <div class="subtopic">
+          <h3>Questions a GenAI PoC answers</h3>
+          <ul>
+            <li>Does the model understand our domain (healthcare, finance, legal)?</li>
+            <li>Are responses accurate enough <strong>without fine-tuning</strong>?</li>
+            <li>What is the latency per request, and is it acceptable for UX?</li>
+            <li>What is the expected cost per request at projected scale?</li>
+            <li>Does a <strong>RAG</strong> approach noticeably improve answer quality over direct prompting?</li>
+          </ul>
+
+          <figure class="figure-panel">
+            <div class="figure-header">
+              <span class="figure-title">Five Feasibility Questions Mapped to Validation Signals</span>
+              <span class="mono-label">Figure 2.1 · Diagnostic Matrix</span>
+            </div>
+            <div class="figure-svg-box">
+              <svg viewBox="0 0 860 290" role="img" aria-label="Five rows mapping each GenAI PoC question to what it validates">
+                <!-- Column Headers -->
+                <text x="16" y="22" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500" fill="var(--on-surface-variant)">DIMENSION</text>
+                <text x="220" y="22" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500" fill="var(--on-surface-variant)">WHAT THE PoC TESTS</text>
+                <text x="640" y="22" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500" fill="var(--on-surface-variant)">PRIMARY EVIDENCE</text>
+                <line x1="16" y1="32" x2="844" y2="32" stroke="var(--outline)" stroke-width="1"></line>
+
+                <!-- Row 1 -->
+                <rect x="16" y="42" width="184" height="38" fill="var(--primary-container)"></rect>
+                <text x="28" y="65" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-primary-container)">1. Domain Knowledge</text>
+                <text x="220" y="65" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="var(--on-surface)">Healthcare, finance, legal terminology &amp; reasoning</text>
+                <rect x="640" y="47" width="196" height="28" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="738" y="65" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)">Domain sample outputs</text>
+
+                <!-- Row 2 -->
+                <rect x="16" y="90" width="184" height="38" fill="var(--surface-container)"></rect>
+                <text x="28" y="113" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">2. Baseline Accuracy</text>
+                <text x="220" y="113" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="var(--on-surface)">Quality achieved without fine-tuning first</text>
+                <rect x="640" y="95" width="196" height="28" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="738" y="113" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)">1–5 human review ratings</text>
+
+                <!-- Row 3 -->
+                <rect x="16" y="138" width="184" height="38" fill="var(--surface-container)"></rect>
+                <text x="28" y="161" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">3. Request Latency</text>
+                <text x="220" y="161" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="var(--on-surface)">Response speed relative to interactive UX expectations</text>
+                <rect x="640" y="143" width="196" height="28" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="738" y="161" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--data-1)">InvocationLatency (ms)</text>
+
+                <!-- Row 4 -->
+                <rect x="16" y="186" width="184" height="38" fill="var(--surface-container)"></rect>
+                <text x="28" y="209" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">4. Projected Cost</text>
+                <text x="220" y="209" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="var(--on-surface)">Unit cost per request extrapolated to expected volume</text>
+                <rect x="640" y="191" width="196" height="28" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="738" y="209" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--data-2)">Input + Output tokens</text>
+
+                <!-- Row 5 -->
+                <rect x="16" y="234" width="184" height="38" fill="var(--surface-container)"></rect>
+                <text x="28" y="257" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">5. RAG Lift</text>
+                <text x="220" y="257" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="var(--on-surface)">Grounding gain vs. direct prompting alone</text>
+                <rect x="640" y="239" width="196" height="28" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="738" y="257" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--data-3)">A/B quality delta</text>
+              </svg>
+            </div>
+            <figcaption class="figure-caption">Each question targets a concrete risk—domain fit, zero-shot accuracy, UX latency, unit economics, and whether retrieval augmentation is justified.</figcaption>
+          </figure>
+        </div>
+
+        <!-- Subtopic 2.2 -->
+        <div class="subtopic">
+          <h3>PoC qualities</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Quality</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Focused</td>
+                  <td>One core use case, not the whole product</td>
+                </tr>
+                <tr>
+                  <td>Fast to build</td>
+                  <td>Hours or days, not months</td>
+                </tr>
+                <tr>
+                  <td>Measurable</td>
+                  <td>A few clear metrics: quality ratings, latency, approximate cost</td>
+                </tr>
+                <tr>
+                  <td>Disposable</td>
+                  <td>PoC code may be replaced by a robust implementation later</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <figure class="figure-panel">
+            <div class="figure-header">
+              <span class="figure-title">PoC Guardrails vs. Production Footprint</span>
+              <span class="mono-label">Figure 2.2 · Scope Comparison</span>
+            </div>
+            <div class="figure-svg-box">
+              <svg viewBox="0 0 860 220" role="img" aria-label="Comparison of the four PoC qualities: Focused, Fast to build, Measurable, and Disposable">
+                <!-- Card 1 -->
+                <rect x="12" y="16" width="198" height="186" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <rect x="12" y="16" width="198" height="4" fill="var(--primary)"></rect>
+                <text x="26" y="46" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">QUALITY 01</text>
+                <text x="26" y="72" font-family="IBM Plex Sans, sans-serif" font-size="17" font-weight="600" fill="var(--on-surface)">Focused</text>
+                <line x1="26" y1="86" x2="196" y2="86" stroke="var(--outline-variant)"></line>
+                <text x="26" y="110" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--primary)">PoC: 1 core use case</text>
+                <text x="26" y="134" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Avoid: Full product UI,</text>
+                <text x="26" y="152" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">multi-workflow scope</text>
+
+                <!-- Card 2 -->
+                <rect x="224" y="16" width="198" height="186" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <rect x="224" y="16" width="198" height="4" fill="var(--primary)"></rect>
+                <text x="238" y="46" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">QUALITY 02</text>
+                <text x="238" y="72" font-family="IBM Plex Sans, sans-serif" font-size="17" font-weight="600" fill="var(--on-surface)">Fast to build</text>
+                <line x1="238" y1="86" x2="408" y2="86" stroke="var(--outline-variant)"></line>
+                <text x="238" y="110" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--primary)">PoC: Hours or days</text>
+                <text x="238" y="134" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Avoid: Months-long</text>
+                <text x="238" y="152" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">engineering cycles</text>
+
+                <!-- Card 3 -->
+                <rect x="436" y="16" width="198" height="186" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <rect x="436" y="16" width="198" height="4" fill="var(--primary)"></rect>
+                <text x="450" y="46" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">QUALITY 03</text>
+                <text x="450" y="72" font-family="IBM Plex Sans, sans-serif" font-size="17" font-weight="600" fill="var(--on-surface)">Measurable</text>
+                <line x1="450" y1="86" x2="620" y2="86" stroke="var(--outline-variant)"></line>
+                <text x="450" y="110" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--primary)">PoC: 3 core metrics</text>
+                <text x="450" y="134" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Quality ratings, latency,</text>
+                <text x="450" y="152" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">and approximate cost</text>
+
+                <!-- Card 4 -->
+                <rect x="648" y="16" width="198" height="186" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <rect x="648" y="16" width="198" height="4" fill="var(--primary)"></rect>
+                <text x="662" y="46" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">QUALITY 04</text>
+                <text x="662" y="72" font-family="IBM Plex Sans, sans-serif" font-size="17" font-weight="600" fill="var(--on-surface)">Disposable</text>
+                <line x1="662" y1="86" x2="832" y2="86" stroke="var(--outline-variant)"></line>
+                <text x="662" y="110" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--primary)">PoC: Replaceable code</text>
+                <text x="662" y="134" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Rebuilt robustly only</text>
+                <text x="662" y="152" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">after validation passes</text>
+              </svg>
+            </div>
+            <figcaption class="figure-caption">A PoC stays lightweight by isolating one use case, shipping in hours or days, capturing clear metrics, and treating prototype code as disposable.</figcaption>
+          </figure>
+        </div>
+
+        <!-- Subtopic 2.3 -->
+        <div class="subtopic">
+          <h3>Three levels of GenAI PoC</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Level</th>
+                  <th>What it is</th>
+                  <th>When to use</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Playground-only</td>
+                  <td>Experiment in the Amazon Bedrock console playground with sample data</td>
+                  <td>Quickly check if an FM is a candidate</td>
+                </tr>
+                <tr>
+                  <td>Notebook-based</td>
+                  <td>SageMaker notebook or local notebook with AWS credentials; load data from S3, call Bedrock via SDK, log responses, measure latency and tokens</td>
+                  <td>Early measurement and quality checks</td>
+                </tr>
+                <tr>
+                  <td>Thin API</td>
+                  <td>API Gateway + Lambda forwarding calls to Bedrock; CloudWatch metrics and basic logging</td>
+                  <td>Simulate how front-end teams will call the backend</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>You do not need all three, but going through at least one before committing to a full design is good practice.</p>
+
+          <figure class="figure-panel">
+            <div class="figure-header">
+              <span class="figure-title">Three Levels of GenAI PoC Progression</span>
+              <span class="mono-label">Figure 2.3 · Interactive Level Explorer</span>
+            </div>
+            <div class="control-row" role="group" aria-label="Highlight PoC level">
+              <button type="button" class="carbon-tab-btn" id="lvl-btn-1" aria-pressed="true" onclick="selectPocLevel(1)">Level 1: Playground-only</button>
+              <button type="button" class="carbon-tab-btn" id="lvl-btn-2" aria-pressed="false" onclick="selectPocLevel(2)">Level 2: Notebook-based</button>
+              <button type="button" class="carbon-tab-btn" id="lvl-btn-3" aria-pressed="false" onclick="selectPocLevel(3)">Level 3: Thin API</button>
+            </div>
+            <div class="figure-svg-box">
+              <svg viewBox="0 0 860 300" role="img" aria-label="Architecture schematics for Playground-only, Notebook-based, and Thin API PoC levels">
+                <defs>
+                  <marker id="arr-lvl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--on-surface)"></path>
+                  </marker>
+                </defs>
+
+                <!-- Level 1 Row -->
+                <g class="svg-interactive-node" onclick="selectPocLevel(1)">
+                  <rect id="lvl-row-1" x="12" y="14" width="836" height="80" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"></rect>
+                  <text x="26" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-primary-container)">LEVEL 01</text>
+                  <text x="26" y="64" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="var(--on-surface)">Playground-only</text>
+
+                  <rect x="210" y="32" width="150" height="44" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+                  <text x="285" y="58" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Console Browser</text>
+
+                  <line x1="360" y1="54" x2="404" y2="54" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arr-lvl)"></line>
+
+                  <rect x="408" y="32" width="210" height="44" fill="var(--background)" stroke="var(--primary)"></rect>
+                  <text x="513" y="58" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Bedrock Playground</text>
+
+                  <text x="640" y="50" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">CODE: NONE</text>
+                  <text x="640" y="68" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">GOAL: QUICK FM CHECK</text>
+                </g>
+
+                <!-- Level 2 Row -->
+                <g class="svg-interactive-node" onclick="selectPocLevel(2)">
+                  <rect id="lvl-row-2" x="12" y="108" width="836" height="84" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"></rect>
+                  <text x="26" y="136" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-surface-variant)">LEVEL 02</text>
+                  <text x="26" y="158" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="var(--on-surface)">Notebook-based</text>
+
+                  <rect x="210" y="128" width="102" height="44" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+                  <text x="261" y="154" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Amazon S3</text>
+
+                  <line x1="312" y1="150" x2="338" y2="150" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arr-lvl)"></line>
+
+                  <rect x="342" y="128" width="150" height="44" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+                  <text x="417" y="148" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">SageMaker Notebook</text>
+                  <text x="417" y="164" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">AWS SDK (boto3)</text>
+
+                  <line x1="492" y1="150" x2="518" y2="150" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arr-lvl)"></line>
+
+                  <rect x="522" y="128" width="130" height="44" fill="var(--background)" stroke="var(--primary)"></rect>
+                  <text x="587" y="154" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Amazon Bedrock</text>
+
+                  <text x="670" y="146" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">BATCH LOGS &amp; TOKENS</text>
+                  <text x="670" y="164" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">LATENCY + QUALITY</text>
+                </g>
+
+                <!-- Level 3 Row -->
+                <g class="svg-interactive-node" onclick="selectPocLevel(3)">
+                  <rect id="lvl-row-3" x="12" y="206" width="836" height="84" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"></rect>
+                  <text x="26" y="234" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-surface-variant)">LEVEL 03</text>
+                  <text x="26" y="256" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="var(--on-surface)">Thin API</text>
+
+                  <rect x="210" y="226" width="110" height="44" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+                  <text x="265" y="252" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">API Gateway</text>
+
+                  <line x1="320" y1="248" x2="344" y2="248" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arr-lvl)"></line>
+
+                  <rect x="348" y="226" width="104" height="44" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+                  <text x="400" y="252" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">AWS Lambda</text>
+
+                  <line x1="452" y1="248" x2="476" y2="248" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arr-lvl)"></line>
+
+                  <rect x="480" y="226" width="128" height="44" fill="var(--background)" stroke="var(--primary)"></rect>
+                  <text x="544" y="252" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Amazon Bedrock</text>
+
+                  <line x1="608" y1="248" x2="632" y2="248" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arr-lvl)"></line>
+
+                  <rect x="636" y="226" width="128" height="44" fill="var(--background)" stroke="var(--data-3)"></rect>
+                  <text x="700" y="252" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">CloudWatch</text>
+                </g>
+              </svg>
+            </div>
+            <div class="stage-readout" id="lvl-readout">
+              <strong>Level 1 – Playground-only:</strong> Best when you only need a rapid, code-free check on whether a foundation model is a viable candidate.
+            </div>
+            <figcaption class="figure-caption">Choose the lightest PoC tier that answers your immediate technical question—playground for quick screening, notebook for repeatable metrics, or thin API for client integration.</figcaption>
+          </figure>
+        </div>
+
+        <!-- Subtopic 2.4 -->
+        <div class="subtopic">
+          <h3>Services that make experimentation easy</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>Role in a PoC</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Amazon Bedrock</td>
+                  <td>Main service for invoking FMs and embeddings</td>
+                </tr>
+                <tr>
+                  <td>Amazon S3</td>
+                  <td>Store sample documents, prompts, logs</td>
+                </tr>
+                <tr>
+                  <td>SageMaker notebooks</td>
+                  <td>Run experiments via code</td>
+                </tr>
+                <tr>
+                  <td>AWS SDKs (e.g., boto3)</td>
+                  <td>Integrate with Bedrock programmatically</td>
+                </tr>
+                <tr>
+                  <td>Lambda + API Gateway</td>
+                  <td>Build a simple GenAI API prototype</td>
+                </tr>
+                <tr>
+                  <td>Amazon CloudWatch</td>
+                  <td>Collect latency, error rates, custom metrics</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Optional: a small vector store (OpenSearch Service, Aurora pgvector, or Knowledge Bases) if the PoC tests a RAG approach.</p>
+
+          <figure class="figure-panel">
+            <div class="figure-header">
+              <span class="figure-title">AWS GenAI PoC Experimentation Ecosystem</span>
+              <span class="mono-label">Figure 2.4 · Service Topology</span>
+            </div>
+            <div class="figure-svg-box">
+              <svg viewBox="0 0 860 280" role="img" aria-label="AWS service topology connecting S3, SageMaker notebooks, boto3, API Gateway, Lambda, Bedrock, optional vector stores, and CloudWatch">
+                <defs>
+                  <marker id="arr-eco" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"></path>
+                  </marker>
+                  <marker id="arr-eco-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-3)"></path>
+                  </marker>
+                </defs>
+
+                <!-- Data Input: Amazon S3 -->
+                <rect x="20" y="34" width="168" height="84" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="34" y="56" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">STORAGE</text>
+                <text x="34" y="76" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">Amazon S3</text>
+                <text x="34" y="96" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Sample docs, prompts, logs</text>
+
+                <!-- Execution Paths -->
+                <rect x="242" y="22" width="194" height="72" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="256" y="42" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">CODE EXPERIMENTATION</text>
+                <text x="256" y="62" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">SageMaker notebooks</text>
+                <text x="256" y="80" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--primary)">AWS SDKs (boto3)</text>
+
+                <rect x="242" y="114" width="194" height="72" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="256" y="134" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">API PROTOTYPE</text>
+                <text x="256" y="154" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">Lambda + API Gateway</text>
+                <text x="256" y="172" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Thin backend forwarding</text>
+
+                <!-- Core Model Engine -->
+                <rect x="492" y="46" width="186" height="114" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"></rect>
+                <text x="506" y="70" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-primary-container)">CORE AI SERVICE</text>
+                <text x="506" y="96" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="600" fill="var(--on-surface)">Amazon Bedrock</text>
+                <text x="506" y="120" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-primary-container)">Invoke FMs &amp; embeddings</text>
+
+                <!-- Optional Vector Store -->
+                <rect x="472" y="194" width="226" height="68" fill="var(--background)" stroke="var(--data-3)" stroke-width="1.5" stroke-dasharray="5 3"></rect>
+                <text x="486" y="214" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--data-3)">OPTIONAL (IF TESTING RAG)</text>
+                <text x="486" y="234" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Small Vector Store</text>
+                <text x="486" y="250" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">OpenSearch / Aurora pgvector / KBs</text>
+
+                <!-- Observability -->
+                <rect x="720" y="54" width="124" height="98" fill="var(--surface-container)" stroke="var(--data-2)" stroke-width="1.5"></rect>
+                <text x="732" y="78" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--data-2)">METRICS</text>
+                <text x="732" y="100" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">Amazon</text>
+                <text x="732" y="118" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">CloudWatch</text>
+                <text x="732" y="138" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Latency, errors</text>
+
+                <!-- Connectors -->
+                <line x1="188" y1="66" x2="240" y2="58" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arr-eco)"></line>
+                <line x1="436" y1="58" x2="490" y2="86" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arr-eco)"></line>
+                <line x1="436" y1="150" x2="490" y2="116" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arr-eco)"></line>
+                <line x1="678" y1="103" x2="718" y2="103" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arr-eco)"></line>
+                <line x1="585" y1="160" x2="585" y2="192" stroke="var(--data-3)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-eco-dash)"></line>
+              </svg>
+            </div>
+            <figcaption class="figure-caption">Core AWS building blocks for rapid GenAI experimentation, with an optional small vector store branch when evaluating RAG.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SECTION 3: DEEP DIVES -->
+      <section class="chapter-section" id="deep-dives">
+        <div class="section-head">
+          <span class="mono-label">03 / Implementation Patterns</span>
+          <h2><strong>Deep dives</strong></h2>
+        </div>
+
+        <!-- Deep Dive 3.1 -->
+        <div class="subtopic">
+          <h3>Worked example: ticket summarization PoC</h3>
+          <p>Goal: see whether a foundation model can generate useful short summaries for support tickets.</p>
+          <ol>
+            <li>Save <strong>20–50 anonymized ticket examples</strong> into S3 as text or JSON.</li>
+            <li>Use a notebook to read each ticket, call a Bedrock FM with a prompt, and record response, latency, and token usage per call.
+              <ul>
+                <li>Example prompt: "Summarize the following support ticket in 2–3 sentences, focusing on the core issue and requested outcome."</li>
+              </ul>
+            </li>
+            <li>Manually review summaries and rate <strong>1 to 5</strong> on accuracy, completeness, and clarity.</li>
+            <li>Calculate: average rating, average latency, approximate <strong>cost per 1,000 tickets</strong> from model pricing.</li>
+            <li>Decide: is quality acceptable? Adjust prompts or try other models? Add RAG (internal knowledge as context)?</li>
+          </ol>
+          <p>This can be built quickly and gives concrete evidence to stakeholders.</p>
+
+          <figure class="figure-panel">
+            <div class="figure-header">
+              <span class="figure-title">Ticket Summarization PoC Workflow &amp; Cost Estimator</span>
+              <span class="mono-label">Figure 3.1 · End-to-End Pipeline + Simulator</span>
+            </div>
+            <div class="figure-svg-box">
+              <svg viewBox="0 0 860 154" role="img" aria-label="5-step ticket summarization PoC flow from 20-50 anonymized tickets in S3 to Bedrock FM, manual 1-5 rating, cost per 1,000 calculation, and decision">
+                <defs>
+                  <marker id="arr-pipe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"></path>
+                  </marker>
+                </defs>
+
+                <rect x="8" y="20" width="150" height="112" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="20" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--primary)">STEP 01</text>
+                <text x="20" y="64" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">20–50 Tickets</text>
+                <text x="20" y="84" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Anonymized text</text>
+                <text x="20" y="100" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">or JSON in S3</text>
+
+                <line x1="158" y1="76" x2="176" y2="76" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arr-pipe)"></line>
+
+                <rect x="180" y="20" width="154" height="112" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="192" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--primary)">STEP 02</text>
+                <text x="192" y="64" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Notebook Loop</text>
+                <text x="192" y="84" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Call Bedrock FM,</text>
+                <text x="192" y="100" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">log ms &amp; tokens</text>
+
+                <line x1="334" y1="76" x2="352" y2="76" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arr-pipe)"></line>
+
+                <rect x="356" y="20" width="154" height="112" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="368" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--primary)">STEP 03</text>
+                <text x="368" y="64" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Manual Review</text>
+                <text x="368" y="84" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Rate 1–5: accuracy,</text>
+                <text x="368" y="100" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">completeness, clarity</text>
+
+                <line x1="510" y1="76" x2="528" y2="76" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arr-pipe)"></line>
+
+                <rect x="532" y="20" width="154" height="112" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"></rect>
+                <text x="544" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-primary-container)">STEP 04</text>
+                <text x="544" y="64" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Calculate KPIs</text>
+                <text x="544" y="84" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-primary-container)">Avg rating &amp; latency,</text>
+                <text x="544" y="100" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-primary-container)">cost / 1,000 tickets</text>
+
+                <line x1="686" y1="76" x2="704" y2="76" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arr-pipe)"></line>
+
+                <rect x="708" y="20" width="144" height="112" fill="var(--surface-container)" stroke="var(--tertiary)" stroke-width="1.5"></rect>
+                <text x="720" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--tertiary)">STEP 05</text>
+                <text x="720" y="64" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Decide</text>
+                <text x="720" y="84" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Accept, tune prompt,</text>
+                <text x="720" y="100" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">switch FM, or add RAG</text>
+              </svg>
+            </div>
+
+            <div class="calc-panel" aria-label="Interactive ticket summarization PoC cost estimator">
+              <div class="calc-grid">
+                <div class="field-group">
+                  <label for="sel-pricing-tier">Illustrative Pricing Tier (Reference Scenario)</label>
+                  <select id="sel-pricing-tier" class="field-select" onchange="applyPricingPreset(this.value)">
+                    <option value="small">Compact / Fast Model ($0.00006 in / $0.00024 out per 1K)</option>
+                    <option value="mid">Mid-Tier Model ($0.00080 in / $0.00320 out per 1K)</option>
+                    <option value="large">Flagship Reasoning Model ($0.00300 in / $0.01500 out per 1K)</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="num-sample-tickets">PoC Sample Size (Tickets)</label>
+                  <div class="field-pair">
+                    <input type="range" id="rng-sample-tickets" class="field-range" min="20" max="50" step="5" value="35" oninput="syncTicketsFromSlider(this.value)">
+                    <input type="number" id="num-sample-tickets" class="field-input" min="20" max="50" step="1" value="35" oninput="syncTicketsFromNumber(this.value)">
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="num-input-tokens">Avg Input Tokens / Ticket</label>
+                  <div class="field-pair">
+                    <input type="range" id="rng-input-tokens" class="field-range" min="150" max="2000" step="50" value="650" oninput="syncInTokFromSlider(this.value)">
+                    <input type="number" id="num-input-tokens" class="field-input" min="50" max="10000" step="10" value="650" oninput="syncInTokFromNumber(this.value)">
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="num-output-tokens">Avg Output Tokens (2–3 Sentences)</label>
+                  <div class="field-pair">
+                    <input type="range" id="rng-output-tokens" class="field-range" min="40" max="300" step="10" value="90" oninput="syncOutTokFromSlider(this.value)">
+                    <input type="number" id="num-output-tokens" class="field-input" min="20" max="2000" step="10" value="90" oninput="syncOutTokFromNumber(this.value)">
+                  </div>
+                </div>
+              </div>
+
+              <div class="kpi-strip">
+                <div class="kpi-tile kpi-tile--primary">
+                  <span class="mono-label">Cost per 1,000 Tickets</span>
+                  <div class="kpi-val" id="kpi-cost-1k">$0.06</div>
+                  <div class="kpi-sub">Projected stakeholder metric</div>
+                </div>
+                <div class="kpi-tile">
+                  <span class="mono-label">PoC Sample Run Cost</span>
+                  <div class="kpi-val" id="kpi-cost-sample">$0.0021</div>
+                  <div class="kpi-sub" id="kpi-sample-note">Across 35 anonymized tickets</div>
+                </div>
+                <div class="kpi-tile">
+                  <span class="mono-label">Total Tokens / 1,000 Tickets</span>
+                  <div class="kpi-val" id="kpi-tokens-1k">740,000</div>
+                  <div class="kpi-sub">650k input + 90k output</div>
+                </div>
+              </div>
+            </div>
+            <figcaption class="figure-caption">Step 4 turns logged token counts into concrete unit economics—adjust the illustrative sliders above to see how prompt/ticket length and model tier change cost per 1,000 tickets.</figcaption>
+          </figure>
+        </div>
+
+        <!-- Deep Dive 3.2 -->
+        <div class="subtopic">
+          <h3>Amazon Bedrock Playground</h3>
+          <p>Web-based, code-free console environment to experiment with, test, and compare foundation models interactively.</p>
+          <ul>
+            <li>Select a model from the left sidebar (e.g., Amazon Nova Lite or Claude 3).</li>
+            <li>Optionally define persona in the <strong>System Prompts</strong> box and adjust <strong>maximum output tokens</strong>.</li>
+            <li>Enter the request in the chat window and click <strong>Run</strong>.</li>
+            <li>Review output with <strong>latency and token usage</strong>.</li>
+            <li><strong>Compare Mode</strong>: test the same prompt against two models at the same time.</li>
+          </ul>
+
+          <figure class="figure-panel">
+            <div class="figure-header">
+              <span class="figure-title">Amazon Bedrock Playground &amp; Compare Mode Schematic</span>
+              <span class="mono-label">Figure 3.2 · Console Interface Map</span>
+            </div>
+            <div class="figure-svg-box">
+              <svg viewBox="0 0 860 320" role="img" aria-label="Wireframe of Amazon Bedrock Playground showing left model sidebar, system prompt and max tokens settings, Run button, and Compare Mode dual model panes with latency and token usage">
+                <!-- Outer console frame -->
+                <rect x="8" y="8" width="844" height="304" fill="var(--background)" stroke="var(--outline)"></rect>
+                <!-- Top console bar -->
+                <rect x="8" y="8" width="844" height="36" fill="var(--surface-container-high)"></rect>
+                <text x="24" y="30" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Amazon Bedrock Playground</text>
+                <rect x="692" y="14" width="144" height="24" fill="var(--primary-container)"></rect>
+                <text x="764" y="30" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-primary-container)">COMPARE MODE: ON</text>
+
+                <!-- Left sidebar -->
+                <rect x="8" y="44" width="190" height="268" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="22" y="68" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">LEFT SIDEBAR: MODELS</text>
+
+                <rect x="22" y="78" width="162" height="36" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"></rect>
+                <text x="32" y="100" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Amazon Nova Lite</text>
+
+                <rect x="22" y="122" width="162" height="36" fill="var(--background)" stroke="var(--data-2)" stroke-width="1.5"></rect>
+                <text x="32" y="144" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Claude 3</text>
+
+                <text x="22" y="186" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">SYSTEM PROMPTS</text>
+                <rect x="22" y="194" width="162" height="52" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+                <text x="30" y="214" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Define persona &amp;</text>
+                <text x="30" y="230" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">response tone…</text>
+
+                <text x="22" y="268" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">MAX OUTPUT TOKENS</text>
+                <line x1="22" y1="286" x2="184" y2="286" stroke="var(--outline-variant)" stroke-width="3"></line>
+                <line x1="22" y1="286" x2="118" y2="286" stroke="var(--primary)" stroke-width="3"></line>
+                <circle cx="118" cy="286" r="6" fill="var(--primary)"></circle>
+
+                <!-- Compare Mode Split Panes -->
+                <rect x="212" y="56" width="302" height="176" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <rect x="212" y="56" width="302" height="3" fill="var(--data-1)"></rect>
+                <text x="226" y="78" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Model A: Amazon Nova Lite</text>
+                <rect x="226" y="90" width="274" height="84" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+                <text x="238" y="112" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Side-by-side response output for</text>
+                <text x="238" y="128" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">same shared prompt…</text>
+                <rect x="226" y="186" width="274" height="34" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+                <text x="238" y="207" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--data-1)">Latency + Token Usage</text>
+
+                <rect x="530" y="56" width="306" height="176" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <rect x="530" y="56" width="306" height="3" fill="var(--data-2)"></rect>
+                <text x="544" y="78" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Model B: Claude 3</text>
+                <rect x="544" y="90" width="278" height="84" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+                <text x="556" y="112" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Side-by-side response output for</text>
+                <text x="556" y="128" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">same shared prompt…</text>
+                <rect x="544" y="186" width="278" height="34" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+                <text x="556" y="207" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--data-2)">Latency + Token Usage</text>
+
+                <!-- Shared Chat Window & Run Button -->
+                <rect x="212" y="246" width="510" height="52" fill="var(--surface-container)" stroke="var(--outline)"></rect>
+                <text x="226" y="276" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Chat window: Enter request to test against selected model(s)…</text>
+                <rect x="734" y="246" width="102" height="52" fill="var(--primary)"></rect>
+                <text x="785" y="277" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-primary)">Run</text>
+              </svg>
+            </div>
+            <figcaption class="figure-caption">Bedrock Playground pairs model selection, System Prompts, and maximum output tokens with Compare Mode to benchmark two FMs side-by-side with zero code.</figcaption>
+          </figure>
+        </div>
+
+        <!-- Deep Dive 3.3 -->
+        <div class="subtopic">
+          <h3>SageMaker AI notebook instance</h3>
+          <p>Fully managed cloud workstation for Jupyter notebooks and ML code.</p>
+          <ul>
+            <li>Example: ml.t3.medium is cost-effective for lightweight experimentation.</li>
+            <li>Pre-loaded with Amazon Linux 2 and Jupyter Lab 4.</li>
+            <li>Assigned <strong>IAM role</strong> grants access to other AWS services (e.g., S3) without managing API keys.</li>
+          </ul>
+
+          <figure class="figure-panel">
+            <div class="figure-header">
+              <span class="figure-title">Managed SageMaker Notebook &amp; Keyless IAM Role Access</span>
+              <span class="mono-label">Figure 3.3 · Authentication &amp; Runtime</span>
+            </div>
+            <div class="figure-svg-box">
+              <svg viewBox="0 0 860 215" role="img" aria-label="SageMaker AI notebook ml.t3.medium with Amazon Linux 2 and Jupyter Lab 4 using an assigned IAM role to access Amazon S3 and Amazon Bedrock without stored API keys">
+                <defs>
+                  <marker id="arr-iam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--tertiary)"></path>
+                  </marker>
+                </defs>
+
+                <!-- Managed Workstation -->
+                <rect x="16" y="22" width="290" height="170" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <rect x="16" y="22" width="290" height="4" fill="var(--primary)"></rect>
+                <text x="32" y="48" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">SAGEMAKER AI NOTEBOOK INSTANCE</text>
+                <text x="32" y="72" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="var(--on-surface)">ml.t3.medium</text>
+                <rect x="32" y="88" width="122" height="30" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+                <text x="93" y="107" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)">Amazon Linux 2</text>
+                <rect x="164" y="88" width="126" height="30" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+                <text x="227" y="107" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)">Jupyter Lab 4</text>
+                <text x="32" y="148" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Cost-effective workstation for</text>
+                <text x="32" y="166" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">lightweight experimentation</text>
+
+                <!-- IAM Role Bridge -->
+                <line x1="306" y1="107" x2="354" y2="107" stroke="var(--tertiary)" stroke-width="2" marker-end="url(#arr-iam)"></line>
+                <rect x="358" y="42" width="204" height="130" fill="var(--positive-container)" stroke="var(--tertiary)" stroke-width="1.5"></rect>
+                <text x="374" y="68" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="var(--tertiary)">ASSIGNED IDENTITY</text>
+                <text x="374" y="94" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="600" fill="var(--on-surface)">IAM Role</text>
+                <text x="374" y="120" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface)">Temporary credentials</text>
+                <text x="374" y="138" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--error)">No static API keys stored</text>
+
+                <!-- Target Services -->
+                <line x1="562" y1="74" x2="624" y2="62" stroke="var(--tertiary)" stroke-width="2" marker-end="url(#arr-iam)"></line>
+                <line x1="562" y1="138" x2="624" y2="150" stroke="var(--tertiary)" stroke-width="2" marker-end="url(#arr-iam)"></line>
+
+                <rect x="628" y="24" width="214" height="72" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+                <text x="644" y="48" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">READ SAMPLES / WRITE LOGS</text>
+                <text x="644" y="72" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="var(--on-surface)">Amazon S3</text>
+
+                <rect x="628" y="114" width="214" height="72" fill="var(--primary-container)" stroke="var(--primary)"></rect>
+                <text x="644" y="138" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-primary-container)">INVOKE MODEL VIA BOTO3</text>
+                <text x="644" y="162" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="var(--on-surface)">Amazon Bedrock</text>
+              </svg>
+            </div>
+            <figcaption class="figure-caption">An assigned IAM role eliminates hardcoded credentials while giving the notebook scoped access to S3 datasets and Bedrock endpoints.</figcaption>
+          </figure>
+        </div>
+
+        <!-- Deep Dive 3.4 -->
+        <div class="subtopic">
+          <h3>CloudWatch metrics for Bedrock models</h3>
+          <p>Key metrics to monitor around a model (e.g., <span class="mono-inline">amazon.nova-lite-v1:0</span>):</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>InputTokenCount</td>
+                  <td>Prompt size (cost driver)</td>
+                </tr>
+                <tr>
+                  <td>OutputTokenCount</td>
+                  <td>Response size (cost driver)</td>
+                </tr>
+                <tr>
+                  <td>InvocationLatency</td>
+                  <td>Speed of the request</td>
+                </tr>
+                <tr>
+                  <td>Invocations</td>
+                  <td>Request count</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Use the metrics graph to correlate a slow response (e.g., ~2,389 ms) with a specific data point. In production this view monitors <strong>cost</strong> (token counts) and <strong>user experience</strong> (latency).</p>
+
+          <figure class="figure-panel">
+            <div class="figure-header">
+              <span class="figure-title">CloudWatch Metrics Correlation: amazon.nova-lite-v1:0</span>
+              <span class="mono-label">Figure 3.4 · Click Any Data Point to Inspect</span>
+            </div>
+            <div class="figure-svg-box">
+              <svg id="cw-chart-svg" viewBox="0 0 860 310" role="img" aria-label="CloudWatch dual chart showing InvocationLatency spiking to 2,389 ms at sample T7 alongside elevated InputTokenCount and OutputTokenCount">
+                <!-- Legend -->
+                <rect x="44" y="12" width="12" height="12" fill="var(--data-1)"></rect>
+                <text x="62" y="22" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)">InvocationLatency (ms)</text>
+                <rect x="242" y="12" width="12" height="12" fill="var(--data-2)"></rect>
+                <text x="260" y="22" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)">InputTokenCount</text>
+                <rect x="396" y="12" width="12" height="12" fill="var(--data-3)"></rect>
+                <text x="414" y="22" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)">OutputTokenCount</text>
+
+                <!-- Top Chart: Latency (y: 42 to 154) -->
+                <text x="44" y="42" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">LATENCY (MS)</text>
+                <line x1="44" y1="54" x2="836" y2="54" stroke="var(--outline-variant)" stroke-width="1"></line>
+                <text x="38" y="58" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">2500</text>
+                <line x1="44" y1="104" x2="836" y2="104" stroke="var(--outline-variant)" stroke-width="1"></line>
+                <text x="38" y="108" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">1250</text>
+                <line x1="44" y1="154" x2="836" y2="154" stroke="var(--outline)" stroke-width="1"></line>
+                <text x="38" y="158" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">0</text>
+
+                <!-- Highlight vertical correlation band on T7 -->
+                <rect id="cw-correlate-band" x="484" y="48" width="44" height="232" fill="var(--primary-container)" opacity="0.55"></rect>
+
+                <!-- Latency line path -->
+                <polyline fill="none" stroke="var(--data-1)" stroke-width="2.5" points="76,126 148,122 220,118 292,124 364,114 436,120 508,58 580,116 652,122 724,119 796,125"></polyline>
+
+                <!-- Annotation on T7 spike -->
+                <line x1="508" y1="58" x2="548" y2="42" stroke="var(--error)" stroke-width="1.5"></line>
+                <rect x="548" y="28" width="166" height="24" fill="var(--error-container)" stroke="var(--error)"></rect>
+                <text x="631" y="44" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--error)">Spike: ~2,389 ms (T7)</text>
+
+                <!-- Bottom Chart: Token Counts (y: 184 to 274) -->
+                <text x="44" y="176" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">TOKEN COST DRIVERS (INPUT + OUTPUT)</text>
+                <line x1="44" y1="186" x2="836" y2="186" stroke="var(--outline-variant)" stroke-width="1"></line>
+                <text x="38" y="190" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">3.0k</text>
+                <line x1="44" y1="230" x2="836" y2="230" stroke="var(--outline-variant)" stroke-width="1"></line>
+                <text x="38" y="234" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">1.5k</text>
+                <line x1="44" y1="274" x2="836" y2="274" stroke="var(--outline)" stroke-width="1"></line>
+                <text x="38" y="278" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">0</text>
+
+                <!-- Interactive bars + dots injected cleanly via static SVG + interactive click targets -->
+                <g id="cw-points-layer"></g>
+              </svg>
+            </div>
+
+            <div class="cw-readout-grid" id="cw-readout">
+              <div class="cw-stat">
+                <span class="mono-label">Selected Interval</span>
+                <div class="cw-stat-val" id="cw-val-time">T7 (Correlated Spike)</div>
+              </div>
+              <div class="cw-stat">
+                <span class="mono-label">InvocationLatency</span>
+                <div class="cw-stat-val" id="cw-val-latency">2,389 ms</div>
+              </div>
+              <div class="cw-stat">
+                <span class="mono-label">InputTokenCount</span>
+                <div class="cw-stat-val" id="cw-val-in">2,140</div>
+              </div>
+              <div class="cw-stat">
+                <span class="mono-label">OutputTokenCount</span>
+                <div class="cw-stat-val" id="cw-val-out">480</div>
+              </div>
+              <div class="cw-stat">
+                <span class="mono-label">Invocations</span>
+                <div class="cw-stat-val" id="cw-val-inv">18</div>
+              </div>
+            </div>
+            <figcaption class="figure-caption">Correlating InvocationLatency with InputTokenCount and OutputTokenCount reveals why a specific request (~2,389 ms at T7) slowed down and quantifies both UX speed and token cost.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SECTION 4: SERVICES / TOOLS LIST -->
+      <section class="chapter-section" id="services-tools">
+        <div class="section-head">
+          <span class="mono-label">04 / Reference Inventory</span>
+          <h2><strong>Services / tools list</strong></h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Service / tool</th>
+                <th>One-line role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Amazon Bedrock</td>
+                <td>Invoke FMs and embeddings for experiments</td>
+              </tr>
+              <tr>
+                <td>Bedrock Playground</td>
+                <td>Code-free interactive model testing and Compare Mode</td>
+              </tr>
+              <tr>
+                <td>SageMaker AI notebook</td>
+                <td>Managed Jupyter environment for PoC code</td>
+              </tr>
+              <tr>
+                <td>Amazon S3</td>
+                <td>Sample docs, prompts, logs</td>
+              </tr>
+              <tr>
+                <td>AWS SDK (boto3)</td>
+                <td>Programmatic calls to Bedrock</td>
+              </tr>
+              <tr>
+                <td>Amazon API Gateway</td>
+                <td>Simple API front door for thin API PoC</td>
+              </tr>
+              <tr>
+                <td>AWS Lambda</td>
+                <td>Minimal backend calling Bedrock</td>
+              </tr>
+              <tr>
+                <td>Amazon CloudWatch</td>
+                <td>Latency, errors, token and invocation metrics</td>
+              </tr>
+              <tr>
+                <td>OpenSearch / Aurora pgvector / Knowledge Bases</td>
+                <td>Optional small vector store for RAG PoC</td>
+              </tr>
+              <tr>
+                <td>IAM role</td>
+                <td>Grants notebook access to AWS services without API keys</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure-panel">
+          <div class="figure-header">
+            <span class="figure-title">10-Tool AWS PoC Stack Organized by Architectural Layer</span>
+            <span class="mono-label">Figure 4.1 · Layered Stack</span>
+          </div>
+          <div class="figure-svg-box">
+            <svg viewBox="0 0 860 272" role="img" aria-label="Four-layer stack diagram organizing all ten services and tools into Interface, Compute and Auth, AI and Data, and Observability">
+              <!-- Layer 1 -->
+              <rect x="14" y="14" width="166" height="52" fill="var(--surface-container-high)"></rect>
+              <text x="26" y="45" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-surface)">01 INTERFACE</text>
+              <rect x="192" y="14" width="320" height="52" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="208" y="45" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Bedrock Playground</text>
+              <rect x="524" y="14" width="322" height="52" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="540" y="45" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Amazon API Gateway</text>
+
+              <!-- Layer 2 -->
+              <rect x="14" y="78" width="166" height="52" fill="var(--surface-container-high)"></rect>
+              <text x="26" y="109" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-surface)">02 COMPUTE &amp; AUTH</text>
+              <rect x="192" y="78" width="194" height="52" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="204" y="109" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">SageMaker AI notebook</text>
+              <rect x="396" y="78" width="150" height="52" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="408" y="109" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">AWS SDK (boto3)</text>
+              <rect x="556" y="78" width="144" height="52" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="568" y="109" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">AWS Lambda</text>
+              <rect x="710" y="78" width="136" height="52" fill="var(--positive-container)" stroke="var(--tertiary)"></rect>
+              <text x="722" y="109" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">IAM role</text>
+
+              <!-- Layer 3 -->
+              <rect x="14" y="142" width="166" height="52" fill="var(--surface-container-high)"></rect>
+              <text x="26" y="173" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-surface)">03 AI &amp; DATA</text>
+              <rect x="192" y="142" width="194" height="52" fill="var(--primary-container)" stroke="var(--primary)"></rect>
+              <text x="208" y="173" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Amazon Bedrock</text>
+              <rect x="396" y="142" width="150" height="52" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="408" y="173" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Amazon S3</text>
+              <rect x="556" y="142" width="290" height="52" fill="var(--background)" stroke="var(--data-3)" stroke-dasharray="4 3"></rect>
+              <text x="568" y="166" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">OpenSearch / Aurora pgvector /</text>
+              <text x="568" y="182" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Knowledge Bases (Optional RAG)</text>
+
+              <!-- Layer 4 -->
+              <rect x="14" y="206" width="166" height="52" fill="var(--surface-container-high)"></rect>
+              <text x="26" y="237" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-surface)">04 OBSERVABILITY</text>
+              <rect x="192" y="206" width="654" height="52" fill="var(--surface-container)" stroke="var(--data-2)"></rect>
+              <text x="208" y="237" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Amazon CloudWatch — Latency, errors, token and invocation metrics</text>
+            </svg>
+          </div>
+          <figcaption class="figure-caption">Grouping the ten reference tools shows how entry points, execution compute, data/model layers, and telemetry work together.</figcaption>
+        </figure>
+      </section>
+
+      <!-- SECTION 5: USE CASES -->
+      <section class="chapter-section" id="use-cases">
+        <div class="section-head">
+          <span class="mono-label">05 / When to Run a PoC</span>
+          <h2><strong>Use cases</strong></h2>
+        </div>
+
+        <ul>
+          <li>Team is unsure whether a <strong>smaller, cheaper model</strong> is good enough versus a larger model.</li>
+          <li><strong>Specialized domains</strong> (medical, legal, financial, technical) need confirmation of model understanding.</li>
+          <li>Stakeholders want evidence that <strong>RAG improves quality</strong> before investing in a full vector-store pipeline.</li>
+        </ul>
+
+        <figure class="figure-panel">
+          <div class="figure-header">
+            <span class="figure-title">Three Strategic Triggers for Running a PoC</span>
+            <span class="mono-label">Figure 5.1 · Decision Scenarios</span>
+          </div>
+          <div class="figure-svg-box">
+            <svg viewBox="0 0 860 210" role="img" aria-label="Three scenario cards illustrating model sizing tradeoff, specialized domain confirmation, and RAG evidence gate">
+              <!-- Scenario 1 -->
+              <rect x="12" y="16" width="268" height="178" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <rect x="12" y="16" width="268" height="4" fill="var(--data-1)"></rect>
+              <text x="28" y="42" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">USE CASE 01</text>
+              <text x="28" y="64" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">Model Sizing Trade-off</text>
+              <line x1="34" y1="158" x2="254" y2="158" stroke="var(--outline)"></line>
+              <line x1="34" y1="86" x2="34" y2="158" stroke="var(--outline)"></line>
+              <rect x="64" y="102" width="44" height="56" fill="var(--data-1)"></rect>
+              <text x="86" y="174" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface)">Small FM</text>
+              <rect x="164" y="90" width="44" height="68" fill="var(--data-context)"></rect>
+              <text x="186" y="174" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface)">Large FM</text>
+
+              <!-- Scenario 2 -->
+              <rect x="296" y="16" width="268" height="178" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <rect x="296" y="16" width="268" height="4" fill="var(--data-2)"></rect>
+              <text x="312" y="42" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">USE CASE 02</text>
+              <text x="312" y="64" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">Specialized Domains</text>
+              <rect x="312" y="84" width="112" height="36" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+              <text x="368" y="106" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface)">Medical</text>
+              <rect x="434" y="84" width="112" height="36" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+              <text x="490" y="106" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface)">Legal</text>
+              <rect x="312" y="130" width="112" height="36" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+              <text x="368" y="152" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface)">Financial</text>
+              <rect x="434" y="130" width="112" height="36" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+              <text x="490" y="152" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface)">Technical</text>
+
+              <!-- Scenario 3 -->
+              <rect x="580" y="16" width="268" height="178" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <rect x="580" y="16" width="268" height="4" fill="var(--data-3)"></rect>
+              <text x="596" y="42" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">USE CASE 03</text>
+              <text x="596" y="64" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">RAG Evidence Gate</text>
+              <rect x="596" y="86" width="106" height="44" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+              <text x="649" y="112" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--on-surface)">Direct Prompt</text>
+              <text x="714" y="112" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--data-3)">vs</text>
+              <rect x="726" y="86" width="106" height="44" fill="var(--primary-container)" stroke="var(--data-3)"></rect>
+              <text x="779" y="112" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">PoC + RAG</text>
+              <text x="596" y="156" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Prove lift before building full</text>
+              <text x="596" y="172" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">vector-store pipeline</text>
+            </svg>
+          </div>
+          <figcaption class="figure-caption">PoCs provide empirical backing for model cost-sizing, domain capability checks, and RAG infrastructure investment decisions.</figcaption>
+        </figure>
+      </section>
+
+      <!-- SECTION 6: EXAM TRAPS & DECISION RULES -->
+      <section class="chapter-section" id="exam-traps">
+        <div class="section-head">
+          <span class="mono-label">06 / AIP-C01 Exam Guidance</span>
+          <h2><strong>Exam traps &amp; decision rules</strong></h2>
+        </div>
+
+        <ul class="rules-list">
+          <li class="rule-item">
+            <span class="rule-icon" role="img" aria-label="Key decision rule">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                <path d="m21 2-9.6 9.6"></path>
+                <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+              </svg>
+            </span>
+            <span>If a team is uncertain about model choice or approach, the best next step is a <strong>focused PoC with measurement</strong>, not immediate full-scale deployment.</span>
+          </li>
+          <li class="rule-item">
+            <span class="rule-icon" role="img" aria-label="Key decision rule">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                <path d="m21 2-9.6 9.6"></path>
+                <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+              </svg>
+            </span>
+            <span>Match PoC level to the question: quick model check → <strong>playground</strong>; code + metrics → <strong>notebook</strong>; how the front end will call it → <strong>thin API</strong>.</span>
+          </li>
+          <li class="rule-item">
+            <span class="rule-icon" role="img" aria-label="Key decision rule">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                <path d="m21 2-9.6 9.6"></path>
+                <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+              </svg>
+            </span>
+            <span>A PoC is <strong>focused, fast, measurable, disposable</strong>. One use case, small sample, clear metrics.</span>
+          </li>
+          <li class="rule-item">
+            <span class="rule-icon" role="img" aria-label="Key decision rule">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                <path d="m21 2-9.6 9.6"></path>
+                <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+              </svg>
+            </span>
+            <span>To compare two models on the same prompt in the console, use <strong>Compare Mode</strong> in Bedrock Playground.</span>
+          </li>
+          <li class="rule-item">
+            <span class="rule-icon" role="img" aria-label="Key decision rule">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                <path d="m21 2-9.6 9.6"></path>
+                <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+              </svg>
+            </span>
+            <span>To grant a notebook access to S3 without storing keys, attach an <strong>IAM role</strong>.</span>
+          </li>
+          <li class="rule-item">
+            <span class="rule-icon" role="img" aria-label="Key decision rule">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                <path d="m21 2-9.6 9.6"></path>
+                <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+              </svg>
+            </span>
+            <span>Track <strong>input and output token counts</strong> to estimate cost; track <strong>InvocationLatency</strong> for UX.</span>
+          </li>
+          <li class="rule-item rule-item--trap">
+            <span class="rule-icon" role="img" aria-label="Exam trap warning">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </span>
+            <span>Do not fine-tune or build a full vector-store pipeline as the first step — validate with a PoC first.</span>
+          </li>
+          <li class="rule-item rule-item--trap">
+            <span class="rule-icon" role="img" aria-label="Exam trap warning">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </span>
+            <span>Do not forget <strong>anonymization</strong> of sample data (e.g., tickets) before loading to S3.</span>
+          </li>
+          <li class="rule-item rule-item--trap">
+            <span class="rule-icon" role="img" aria-label="Exam trap warning">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </span>
+            <span>Playground alone gives no repeatable measurement of cost across many items; use a notebook for that.</span>
+          </li>
+          <li class="rule-item rule-item--trap">
+            <span class="rule-icon" role="img" aria-label="Exam trap warning">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </span>
+            <span>A PoC is not production: code is disposable and may be rebuilt robustly later.</span>
+          </li>
+        </ul>
+
+        <figure class="figure-panel">
+          <div class="figure-header">
+            <span class="figure-title">AIP-C01 Exam Scenario Decision Flowchart</span>
+            <span class="mono-label">Figure 6.1 · Quick Exam Lookup</span>
+          </div>
+          <div class="figure-svg-box">
+            <svg viewBox="0 0 860 285" role="img" aria-label="Decision tree matching exam question cues to Playground Compare Mode, SageMaker Notebook with IAM role and anonymized S3 data, or Thin API with CloudWatch">
+              <defs>
+                <marker id="arr-dec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--on-surface)"></path>
+                </marker>
+              </defs>
+
+              <!-- Root -->
+              <rect x="270" y="12" width="320" height="46" fill="var(--primary)" stroke="var(--primary)"></rect>
+              <text x="430" y="40" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-primary)">Exam Question Cue: What Do You Need?</text>
+
+              <!-- Branches -->
+              <line x1="430" y1="58" x2="430" y2="80" stroke="var(--on-surface)" stroke-width="1.5"></line>
+              <line x1="142" y1="80" x2="718" y2="80" stroke="var(--on-surface)" stroke-width="1.5"></line>
+
+              <!-- Branch 1 -->
+              <line x1="142" y1="80" x2="142" y2="104" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arr-dec)"></line>
+              <rect x="22" y="106" width="240" height="58" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="142" y="130" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Quick 2-model check</text>
+              <text x="142" y="148" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">on same prompt in console?</text>
+
+              <line x1="142" y1="164" x2="142" y2="196" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arr-dec)"></line>
+              <rect x="22" y="200" width="240" height="66" fill="var(--primary-container)" stroke="var(--primary)"></rect>
+              <text x="142" y="226" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Bedrock Playground</text>
+              <text x="142" y="246" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-primary-container)">Use Compare Mode</text>
+
+              <!-- Branch 2 -->
+              <line x1="430" y1="80" x2="430" y2="104" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arr-dec)"></line>
+              <rect x="302" y="106" width="256" height="58" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="430" y="130" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Repeatable cost, latency &amp;</text>
+              <text x="430" y="148" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">batch evaluation over 20–50 items?</text>
+
+              <line x1="430" y1="164" x2="430" y2="196" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arr-dec)"></line>
+              <rect x="302" y="200" width="256" height="66" fill="var(--primary-container)" stroke="var(--primary)"></rect>
+              <text x="430" y="224" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Notebook + Anonymized S3</text>
+              <text x="430" y="244" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-primary-container)">Attach IAM Role (no API keys)</text>
+
+              <!-- Branch 3 -->
+              <line x1="718" y1="80" x2="718" y2="104" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arr-dec)"></line>
+              <rect x="598" y="106" width="240" height="58" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="718" y="130" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Simulate frontend calls</text>
+              <text x="718" y="148" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">&amp; monitor tokens / latency?</text>
+
+              <line x1="718" y1="164" x2="718" y2="196" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arr-dec)"></line>
+              <rect x="598" y="200" width="240" height="66" fill="var(--primary-container)" stroke="var(--primary)"></rect>
+              <text x="718" y="224" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Thin API + CloudWatch</text>
+              <text x="718" y="244" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-primary-container)">API Gateway + Lambda</text>
+            </svg>
+          </div>
+          <figcaption class="figure-caption">Never jump to fine-tuning or a full vector-store pipeline before validating assumptions with the right-sized PoC level.</figcaption>
+        </figure>
+      </section>
+
+      <!-- SECTION 7: QUICK SELF-CHECK -->
+      <section class="chapter-section" id="quick-self-check">
+        <div class="section-head">
+          <span class="mono-label">07 / Active Recall</span>
+          <h2><strong>Quick self-check</strong></h2>
+        </div>
+
+        <div class="qa-toolbar">
+          <span class="mono-label" id="qa-status-label">All 8 answers visible · Study mode available</span>
+          <div class="qa-actions">
+            <button type="button" class="carbon-btn carbon-btn--secondary" id="toggle-quiz-btn" onclick="toggleStudyMaskMode()">Hide All Answers (Quiz Mode)</button>
+          </div>
+        </div>
+
+        <div class="qa-list" id="qa-list">
+          <div class="qa-card" id="qa-card-1">
+            <p class="qa-question"><strong>Q1. What four questions should a GenAI PoC answer?</strong></p>
+            <p class="qa-answer" id="qa-ans-1">A: Domain understanding, accuracy without fine-tuning, latency per request, and cost per request at projected scale (plus whether RAG improves quality).</p>
+            <div class="qa-actions">
+              <button type="button" class="qa-mini-btn" onclick="toggleSingleAnswer(1)">Toggle Answer</button>
+              <button type="button" class="qa-mini-btn" id="master-btn-1" aria-pressed="false" onclick="toggleMastered(1)">Mark Reviewed</button>
+            </div>
+          </div>
+
+          <div class="qa-card" id="qa-card-2">
+            <p class="qa-question"><strong>Q2. What are the four qualities of a good PoC?</strong></p>
+            <p class="qa-answer" id="qa-ans-2">A: Focused, fast to build, measurable, and disposable.</p>
+            <div class="qa-actions">
+              <button type="button" class="qa-mini-btn" onclick="toggleSingleAnswer(2)">Toggle Answer</button>
+              <button type="button" class="qa-mini-btn" id="master-btn-2" aria-pressed="false" onclick="toggleMastered(2)">Mark Reviewed</button>
+            </div>
+          </div>
+
+          <div class="qa-card" id="qa-card-3">
+            <p class="qa-question"><strong>Q3. Name the three common PoC levels.</strong></p>
+            <p class="qa-answer" id="qa-ans-3">A: Playground-only, notebook-based, and thin API.</p>
+            <div class="qa-actions">
+              <button type="button" class="qa-mini-btn" onclick="toggleSingleAnswer(3)">Toggle Answer</button>
+              <button type="button" class="qa-mini-btn" id="master-btn-3" aria-pressed="false" onclick="toggleMastered(3)">Mark Reviewed</button>
+            </div>
+          </div>
+
+          <div class="qa-card" id="qa-card-4">
+            <p class="qa-question"><strong>Q4. What does Compare Mode do in the Bedrock Playground?</strong></p>
+            <p class="qa-answer" id="qa-ans-4">A: Tests the same prompt against two models at the same time.</p>
+            <div class="qa-actions">
+              <button type="button" class="qa-mini-btn" onclick="toggleSingleAnswer(4)">Toggle Answer</button>
+              <button type="button" class="qa-mini-btn" id="master-btn-4" aria-pressed="false" onclick="toggleMastered(4)">Mark Reviewed</button>
+            </div>
+          </div>
+
+          <div class="qa-card" id="qa-card-5">
+            <p class="qa-question"><strong>Q5. Which CloudWatch metrics show cost drivers and latency?</strong></p>
+            <p class="qa-answer" id="qa-ans-5">A: InputTokenCount and OutputTokenCount for cost; InvocationLatency for speed; Invocations for volume.</p>
+            <div class="qa-actions">
+              <button type="button" class="qa-mini-btn" onclick="toggleSingleAnswer(5)">Toggle Answer</button>
+              <button type="button" class="qa-mini-btn" id="master-btn-5" aria-pressed="false" onclick="toggleMastered(5)">Mark Reviewed</button>
+            </div>
+          </div>
+
+          <div class="qa-card" id="qa-card-6">
+            <p class="qa-question"><strong>Q6. In the ticket summarization PoC, how many sample tickets are used and how are they rated?</strong></p>
+            <p class="qa-answer" id="qa-ans-6">A: 20–50 anonymized tickets; rated 1 to 5 on accuracy, completeness, and clarity.</p>
+            <div class="qa-actions">
+              <button type="button" class="qa-mini-btn" onclick="toggleSingleAnswer(6)">Toggle Answer</button>
+              <button type="button" class="qa-mini-btn" id="master-btn-6" aria-pressed="false" onclick="toggleMastered(6)">Mark Reviewed</button>
+            </div>
+          </div>
+
+          <div class="qa-card" id="qa-card-7">
+            <p class="qa-question"><strong>Q7. How does a SageMaker notebook access S3 without API keys?</strong></p>
+            <p class="qa-answer" id="qa-ans-7">A: Through an assigned IAM role.</p>
+            <div class="qa-actions">
+              <button type="button" class="qa-mini-btn" onclick="toggleSingleAnswer(7)">Toggle Answer</button>
+              <button type="button" class="qa-mini-btn" id="master-btn-7" aria-pressed="false" onclick="toggleMastered(7)">Mark Reviewed</button>
+            </div>
+          </div>
+
+          <div class="qa-card" id="qa-card-8">
+            <p class="qa-question"><strong>Q8. What decision follows a PoC?</strong></p>
+            <p class="qa-answer" id="qa-ans-8">A: Accept quality and scale, adjust prompts or try another model, or add RAG for internal context.</p>
+            <div class="qa-actions">
+              <button type="button" class="qa-mini-btn" onclick="toggleSingleAnswer(8)">Toggle Answer</button>
+              <button type="button" class="qa-mini-btn" id="master-btn-8" aria-pressed="false" onclick="toggleMastered(8)">Mark Reviewed</button>
+            </div>
+          </div>
+        </div>
+
+        <figure class="figure-panel">
+          <div class="figure-header">
+            <span class="figure-title">Chapter 1.1.2 Concept Coverage Map</span>
+            <span class="mono-label">Figure 7.1 · 8 Core Checkpoints</span>
+          </div>
+          <div class="figure-svg-box">
+            <svg viewBox="0 0 860 120" role="img" aria-label="Progress strip of the eight self-check concepts across strategy, tooling, metrics, and outcomes">
+              <rect id="chk-tile-1" x="8" y="18" width="98" height="82" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="18" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--primary)">Q1</text>
+              <text x="18" y="64" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">4 Questions</text>
+              <text x="18" y="80" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">+ RAG check</text>
+
+              <rect id="chk-tile-2" x="114" y="18" width="98" height="82" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="124" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--primary)">Q2</text>
+              <text x="124" y="64" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">4 Qualities</text>
+              <text x="124" y="80" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">Fast &amp; focused</text>
+
+              <rect id="chk-tile-3" x="220" y="18" width="98" height="82" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="230" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--primary)">Q3</text>
+              <text x="230" y="64" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">3 PoC Levels</text>
+              <text x="230" y="80" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">UI / NB / API</text>
+
+              <rect id="chk-tile-4" x="326" y="18" width="98" height="82" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="336" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--primary)">Q4</text>
+              <text x="336" y="64" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">Compare Mode</text>
+              <text x="336" y="80" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">2 models</text>
+
+              <rect id="chk-tile-5" x="432" y="18" width="98" height="82" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="442" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--primary)">Q5</text>
+              <text x="442" y="64" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">CloudWatch</text>
+              <text x="442" y="80" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">Tokens &amp; ms</text>
+
+              <rect id="chk-tile-6" x="538" y="18" width="98" height="82" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="548" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--primary)">Q6</text>
+              <text x="548" y="64" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">Tickets PoC</text>
+              <text x="548" y="80" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">20–50 · 1–5</text>
+
+              <rect id="chk-tile-7" x="644" y="18" width="98" height="82" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="654" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--primary)">Q7</text>
+              <text x="654" y="64" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">IAM Role</text>
+              <text x="654" y="80" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">Keyless S3</text>
+
+              <rect id="chk-tile-8" x="750" y="18" width="102" height="82" fill="var(--surface-container)" stroke="var(--outline-variant)"></rect>
+              <text x="760" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--primary)">Q8</text>
+              <text x="760" y="64" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">Next Decision</text>
+              <text x="760" y="80" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">Scale / RAG</text>
+            </svg>
+          </div>
+          <figcaption class="figure-caption">Tiles highlight green as you mark each self-check question reviewed above.</figcaption>
+        </figure>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // Mental Model Interactive Stage Selector
+    const mentalStageNotes = {
+      1: `<strong>1. Architecture on paper:</strong> Treat design assumptions as hypotheses before committing engineering time or production infrastructure.`,
+      2: `<strong>2. Focused PoC:</strong> Pick one core use case with a small, anonymized sample so you can build and test in hours or days.`,
+      3: `<strong>3. Measure quality, latency, cost:</strong> Capture human ratings (1–5), InvocationLatency, and token counts to estimate cost at scale.`,
+      4: `<strong>4. Decide:</strong> Accept and scale, tune prompts or switch to a smaller/larger model, or add RAG for internal context.`
+    };
+
+    function selectMentalStage(stage) {
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`mm-btn-${i}`);
+        const box = document.getElementById(`mm-box-${i}`);
+        const active = (i === stage);
+        if (btn) btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+        if (box) {
+          box.setAttribute(`fill`, active ? `var(--primary-container)` : `var(--surface-container)`);
+          box.setAttribute(`stroke`, active ? `var(--primary)` : `var(--outline-variant)`);
+          box.setAttribute(`stroke-width`, active ? `2` : `1`);
+        }
+      }
+      const readout = document.getElementById(`mm-readout`);
+      if (readout && mentalStageNotes[stage]) {
+        readout.innerHTML = mentalStageNotes[stage];
+      }
+    }
+
+    // PoC Level Explorer
+    const pocLevelNotes = {
+      1: `<strong>Level 1 – Playground-only:</strong> Best when you only need a rapid, code-free check on whether a foundation model is a viable candidate.`,
+      2: `<strong>Level 2 – Notebook-based:</strong> Best for early repeatable measurement across 20–50 S3 samples, logging responses, latency, and token usage via boto3.`,
+      3: `<strong>Level 3 – Thin API:</strong> Best when you want to simulate how front-end teams call the backend via API Gateway + Lambda with CloudWatch telemetry.`
+    };
+
+    function selectPocLevel(level) {
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById(`lvl-btn-${i}`);
+        const row = document.getElementById(`lvl-row-${i}`);
+        const active = (i === level);
+        if (btn) btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+        if (row) {
+          row.setAttribute(`fill`, active ? `var(--primary-container)` : `var(--surface-container)`);
+          row.setAttribute(`stroke`, active ? `var(--primary)` : `var(--outline-variant)`);
+          row.setAttribute(`stroke-width`, active ? `2` : `1`);
+        }
+      }
+      const readout = document.getElementById(`lvl-readout`);
+      if (readout && pocLevelNotes[level]) {
+        readout.innerHTML = pocLevelNotes[level];
+      }
+    }
+
+    // Ticket Summarization PoC Cost Estimator
+    const pricingTiers = {
+      small: { inPer1k: 0.00006, outPer1k: 0.00024 },
+      mid: { inPer1k: 0.0008, outPer1k: 0.0032 },
+      large: { inPer1k: 0.003, outPer1k: 0.015 }
+    };
+
+    let currentTier = `small`;
+
+    function applyPricingPreset(tierKey) {
+      if (pricingTiers[tierKey]) {
+        currentTier = tierKey;
+        updateCostKpis();
+      }
+    }
+
+    function syncTicketsFromSlider(val) {
+      const numEl = document.getElementById(`num-sample-tickets`);
+      if (numEl) numEl.value = val;
+      updateCostKpis();
+    }
+
+    function syncTicketsFromNumber(val) {
+      const rngEl = document.getElementById(`rng-sample-tickets`);
+      const clamped = Math.max(20, Math.min(50, Number(val) || 20));
+      if (rngEl) rngEl.value = clamped;
+      updateCostKpis();
+    }
+
+    function syncInTokFromSlider(val) {
+      const numEl = document.getElementById(`num-input-tokens`);
+      if (numEl) numEl.value = val;
+      updateCostKpis();
+    }
+
+    function syncInTokFromNumber(val) {
+      const rngEl = document.getElementById(`rng-input-tokens`);
+      const clamped = Math.max(150, Math.min(2000, Number(val) || 150));
+      if (rngEl) rngEl.value = clamped;
+      updateCostKpis();
+    }
+
+    function syncOutTokFromSlider(val) {
+      const numEl = document.getElementById(`num-output-tokens`);
+      if (numEl) numEl.value = val;
+      updateCostKpis();
+    }
+
+    function syncOutTokFromNumber(val) {
+      const rngEl = document.getElementById(`rng-output-tokens`);
+      const clamped = Math.max(40, Math.min(300, Number(val) || 40));
+      if (rngEl) rngEl.value = clamped;
+      updateCostKpis();
+    }
+
+    function updateCostKpis() {
+      const tEl = document.getElementById(`num-sample-tickets`);
+      const inEl = document.getElementById(`num-input-tokens`);
+      const outEl = document.getElementById(`num-output-tokens`);
+      if (!tEl || !inEl || !outEl) return;
+
+      const tickets = Math.max(1, Number(tEl.value) || 35);
+      const inTok = Math.max(1, Number(inEl.value) || 650);
+      const outTok = Math.max(1, Number(outEl.value) || 90);
+      const tier = pricingTiers[currentTier];
+
+      const costPerTicket = (inTok / 1000) * tier.inPer1k + (outTok / 1000) * tier.outPer1k;
+      const cost1k = costPerTicket * 1000;
+      const costSample = costPerTicket * tickets;
+      const totalTok1k = (inTok + outTok) * 1000;
+
+      const kpi1k = document.getElementById(`kpi-cost-1k`);
+      const kpiSample = document.getElementById(`kpi-cost-sample`);
+      const kpiSampleNote = document.getElementById(`kpi-sample-note`);
+      const kpiTok = document.getElementById(`kpi-tokens-1k`);
+
+      if (kpi1k) kpi1k.textContent = `$` + cost1k.toFixed(2);
+      if (kpiSample) kpiSample.textContent = `$` + costSample.toFixed(4);
+      if (kpiSampleNote) kpiSampleNote.textContent = `Across ${tickets} anonymized tickets`;
+      if (kpiTok) kpiTok.textContent = totalTok1k.toLocaleString(`en-US`);
+    }
+
+    // CloudWatch Interactive Telemetry Chart
+    const cwData = [
+      { label: `T1`, latency: 710, inTok: 620, outTok: 140, inv: 11 },
+      { label: `T2`, latency: 805, inTok: 740, outTok: 165, inv: 12 },
+      { label: `T3`, latency: 900, inTok: 810, outTok: 190, inv: 14 },
+      { label: `T4`, latency: 750, inTok: 680, outTok: 150, inv: 10 },
+      { label: `T5`, latency: 1010, inTok: 950, outTok: 210, inv: 15 },
+      { label: `T6`, latency: 850, inTok: 760, outTok: 175, inv: 13 },
+      { label: `T7 (Correlated Spike)`, latency: 2389, inTok: 2140, outTok: 480, inv: 18 },
+      { label: `T8`, latency: 940, inTok: 860, outTok: 205, inv: 14 },
+      { label: `T9`, latency: 810, inTok: 720, outTok: 160, inv: 12 },
+      { label: `T10`, latency: 870, inTok: 790, outTok: 180, inv: 13 },
+      { label: `T11`, latency: 730, inTok: 640, outTok: 145, inv: 11 }
+    ];
+
+    function buildCloudWatchChart() {
+      const layer = document.getElementById(`cw-points-layer`);
+      if (!layer) return;
+
+      const svgNS = `http://www.w3.org/2000/svg`;
+      const xs = [76, 148, 220, 292, 364, 436, 508, 580, 652, 724, 796];
+
+      cwData.forEach(function (d, idx) {
+        const x = xs[idx];
+        const latY = 154 - (d.latency / 2500) * 100;
+
+        // Token stacked bars (max 3000 -> 88px height)
+        const inH = (d.inTok / 3000) * 88;
+        const outH = (d.outTok / 3000) * 88;
+        const inY = 274 - inH;
+        const outY = inY - outH;
+
+        const rectIn = document.createElementNS(svgNS, `rect`);
+        rectIn.setAttribute(`x`, x - 12);
+        rectIn.setAttribute(`y`, inY);
+        rectIn.setAttribute(`width`, `24`);
+        rectIn.setAttribute(`height`, inH);
+        rectIn.setAttribute(`fill`, `var(--data-2)`);
+        layer.appendChild(rectIn);
+
+        const rectOut = document.createElementNS(svgNS, `rect`);
+        rectOut.setAttribute(`x`, x - 12);
+        rectOut.setAttribute(`y`, outY);
+        rectOut.setAttribute(`width`, `24`);
+        rectOut.setAttribute(`height`, outH);
+        rectOut.setAttribute(`fill`, `var(--data-3)`);
+        layer.appendChild(rectOut);
+
+        const dot = document.createElementNS(svgNS, `circle`);
+        dot.setAttribute(`cx`, x);
+        dot.setAttribute(`cy`, latY);
+        dot.setAttribute(`r`, idx === 6 ? `6` : `4.5`);
+        dot.setAttribute(`fill`, idx === 6 ? `var(--error)` : `var(--data-1)`);
+        dot.setAttribute(`stroke`, `var(--background)`);
+        dot.setAttribute(`stroke-width`, `1.5`);
+        layer.appendChild(dot);
+
+        const lbl = document.createElementNS(svgNS, `text`);
+        lbl.setAttribute(`x`, x);
+        lbl.setAttribute(`y`, `294`);
+        lbl.setAttribute(`text-anchor`, `middle`);
+        lbl.setAttribute(`font-family`, `IBM Plex Mono, monospace`);
+        lbl.setAttribute(`font-size`, `10`);
+        lbl.setAttribute(`fill`, idx === 6 ? `var(--error)` : `var(--on-surface-variant)`);
+        lbl.textContent = idx === 6 ? `T7` : d.label;
+        layer.appendChild(lbl);
+
+        // Transparent interactive column hit target
+        const hit = document.createElementNS(svgNS, `rect`);
+        hit.setAttribute(`x`, x - 24);
+        hit.setAttribute(`y`, `46`);
+        hit.setAttribute(`width`, `48`);
+        hit.setAttribute(`height`, `252`);
+        hit.setAttribute(`fill`, `transparent`);
+        hit.setAttribute(`class`, `svg-interactive-node`);
+        hit.setAttribute(`tabindex`, `0`);
+        hit.setAttribute(`role`, `button`);
+        hit.setAttribute(`aria-label`, `Inspect interval ${d.label}: ${d.latency} ms latency, ${d.inTok} input tokens`);
+        hit.addEventListener(`click`, function () {
+          selectCwInterval(idx);
+        });
+        hit.addEventListener(`keydown`, function (evt) {
+          if (evt.key === `Enter` || evt.key === ` `) {
+            evt.preventDefault();
+            selectCwInterval(idx);
+          }
+        });
+        layer.appendChild(hit);
+      });
+    }
+
+    function selectCwInterval(idx) {
+      const d = cwData[idx];
+      if (!d) return;
+      const xs = [76, 148, 220, 292, 364, 436, 508, 580, 652, 724, 796];
+      const band = document.getElementById(`cw-correlate-band`);
+      if (band) band.setAttribute(`x`, xs[idx] - 24);
+
+      const tEl = document.getElementById(`cw-val-time`);
+      const lEl = document.getElementById(`cw-val-latency`);
+      const iEl = document.getElementById(`cw-val-in`);
+      const oEl = document.getElementById(`cw-val-out`);
+      const vEl = document.getElementById(`cw-val-inv`);
+
+      if (tEl) tEl.textContent = d.label;
+      if (lEl) lEl.textContent = d.latency.toLocaleString(`en-US`) + ` ms`;
+      if (iEl) iEl.textContent = d.inTok.toLocaleString(`en-US`);
+      if (oEl) oEl.textContent = d.outTok.toLocaleString(`en-US`);
+      if (vEl) vEl.textContent = String(d.inv);
+    }
+
+    // Quick Self-Check Quiz Mask & Mastery Tracking
+    let quizMaskAll = false;
+    const masteredSet = new Set();
+
+    function toggleStudyMaskMode() {
+      quizMaskAll = !quizMaskAll;
+      const btn = document.getElementById(`toggle-quiz-btn`);
+      const status = document.getElementById(`qa-status-label`);
+
+      for (let i = 1; i <= 8; i++) {
+        const ans = document.getElementById(`qa-ans-${i}`);
+        if (ans) {
+          if (quizMaskAll) ans.classList.add(`is-masked`);
+          else ans.classList.remove(`is-masked`);
+        }
+      }
+
+      if (btn) {
+        btn.textContent = quizMaskAll ? `Show All Answers` : `Hide All Answers (Quiz Mode)`;
+      }
+      if (status) {
+        status.textContent = quizMaskAll
+          ? `Quiz mode active · Click Toggle Answer on any question to reveal`
+          : `All 8 answers visible · Study mode available`;
+      }
+    }
+
+    function toggleSingleAnswer(num) {
+      const ans = document.getElementById(`qa-ans-${num}`);
+      if (ans) ans.classList.toggle(`is-masked`);
+    }
+
+    function toggleMastered(num) {
+      const btn = document.getElementById(`master-btn-${num}`);
+      const card = document.getElementById(`qa-card-${num}`);
+      const tile = document.getElementById(`chk-tile-${num}`);
+      const rail = document.getElementById(`rail-mastery-count`);
+
+      if (masteredSet.has(num)) {
+        masteredSet.delete(num);
+        if (btn) {
+          btn.setAttribute(`aria-pressed`, `false`);
+          btn.textContent = `Mark Reviewed`;
+        }
+        if (card) card.classList.remove(`is-mastered`);
+        if (tile) {
+          tile.setAttribute(`fill`, `var(--surface-container)`);
+          tile.setAttribute(`stroke`, `var(--outline-variant)`);
+        }
+      } else {
+        masteredSet.add(num);
+        if (btn) {
+          btn.setAttribute(`aria-pressed`, `true`);
+          btn.textContent = `Reviewed`;
+        }
+        if (card) card.classList.add(`is-mastered`);
+        if (tile) {
+          tile.setAttribute(`fill`, `var(--positive-container)`);
+          tile.setAttribute(`stroke`, `var(--tertiary)`);
+        }
+      }
+
+      if (rail) {
+        rail.textContent = `${masteredSet.size} / 8`;
+      }
+    }
+
+    // Active Side-Nav Highlight on Scroll
+    function setupScrollSpy() {
+      const navLinks = document.querySelectorAll(`#side-nav a`);
+      const sections = document.querySelectorAll(`.chapter-section`);
+      if (!navLinks.length || !sections.length || !(`IntersectionObserver` in window)) return;
+
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute(`id`);
+            navLinks.forEach(function (link) {
+              if (link.getAttribute(`href`) === `#${id}`) {
+                link.classList.add(`is-active`);
+              } else {
+                link.classList.remove(`is-active`);
+              }
+            });
+          }
+        });
+      }, { rootMargin: `-15% 0px -70% 0px`, threshold: 0.01 });
+
+      sections.forEach(function (sec) {
+        observer.observe(sec);
+      });
+    }
+
+    // Initialize interactive components on load
+    document.addEventListener(`DOMContentLoaded`, function () {
+      updateCostKpis();
+      buildCloudWatchChart();
+      setupScrollSpy();
+    });
+
+    // Chapter audio playback speed
+    (function initAudioSpeed() {
+      var audio = document.getElementById('chapter-audio');
+      var speed = document.getElementById('playback-speed');
+      if (!audio || !speed) return;
+      audio.playbackRate = parseFloat(speed.value);
+      speed.addEventListener('change', function() {
+        audio.playbackRate = parseFloat(speed.value);
+      });
+    })();
+
+    // Keyboard shortcuts: Space = play/pause, Left/Right = back/forward 5 seconds,
+    // X = step speed up (1, 1.5, 2), Z = reset to 1x
+    (function initAudioKeys() {
+      var audio = document.getElementById('chapter-audio');
+      var speed = document.getElementById('playback-speed');
+      if (!audio) return;
+      var SEEK_SECONDS = 5;
+      var SPEED_STEPS = [1, 1.5, 2];
+
+      if (speed) {
+        speed.addEventListener('change', function() { speed.blur(); });
+      }
+
+      function setSpeed(rate) {
+        audio.playbackRate = rate;
+        if (speed) speed.value = String(rate);
+      }
+
+      document.addEventListener('keydown', function(e) {
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+        var t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+
+        if (e.code === 'Space' || e.key === ' ') {
+          if (e.repeat) { e.preventDefault(); return; }
+          e.preventDefault();
+          if (audio.paused) {
+            audio.play().catch(function() {});
+          } else {
+            audio.pause();
+          }
+        } else if (e.key === 'x' || e.key === 'X') {
+          e.preventDefault();
+          if (e.repeat) return;
+          var current = audio.playbackRate;
+          var next = SPEED_STEPS[SPEED_STEPS.length - 1];
+          for (var i = 0; i < SPEED_STEPS.length; i++) {
+            if (SPEED_STEPS[i] > current + 0.001) { next = SPEED_STEPS[i]; break; }
+          }
+          setSpeed(next);
+        } else if (e.key === 'z' || e.key === 'Z') {
+          e.preventDefault();
+          if (e.repeat) return;
+          setSpeed(1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          var delta = e.key === 'ArrowLeft' ? -SEEK_SECONDS : SEEK_SECONDS;
+          var max = isFinite(audio.duration) ? audio.duration : Infinity;
+          audio.currentTime = Math.min(Math.max(audio.currentTime + delta, 0), max);
+        }
+      });
+    })();
+
+    // Remember last played position in this browser (never autoplays)
+    (function initResume() {
+      var audio = document.getElementById('chapter-audio');
+      if (!audio) return;
+      var KEY = 'aws-genai:chapter-1.1.2:position';
+      var lastSave = 0;
+
+      function readSaved() {
+        try { return parseFloat(localStorage.getItem(KEY)) || 0; } catch (err) { return 0; }
+      }
+
+      function save(force) {
+        var now = Date.now();
+        if (!force && now - lastSave < 3000) return;
+        lastSave = now;
+        try {
+          var t = audio.currentTime;
+          var d = audio.duration;
+          if (!isFinite(d) || t < 2 || t > d - 5) {
+            localStorage.removeItem(KEY);
+          } else {
+            localStorage.setItem(KEY, String(t));
+          }
+        } catch (err) { /* storage unavailable: ignore */ }
+      }
+
+      function restore() {
+        var saved = readSaved();
+        var d = audio.duration;
+        if (saved > 0 && isFinite(d) && saved < d - 5) {
+          audio.currentTime = saved;
+        }
+      }
+
+      if (audio.readyState >= 1) {
+        restore();
+      } else {
+        audio.addEventListener('loadedmetadata', restore);
+      }
+      audio.addEventListener('timeupdate', function() { save(false); });
+      audio.addEventListener('pause', function() { save(true); });
+      audio.addEventListener('ended', function() { save(true); });
+      window.addEventListener('pagehide', function() { save(true); });
+    })();
+  </script>
+</body>
+</html>
