@@ -215,6 +215,12 @@
       height: 40px;
     }
 
+    .audio-hint {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
     .audio-speed-row {
       display: flex;
       align-items: center;
@@ -841,6 +847,7 @@
       <audio id="chapter-audio" controls preload="metadata" src="Chapter_1.1.1.mp3">
         Your browser does not support the audio element.
       </audio>
+      <p class="audio-hint">Space: play / pause &middot; &larr; / &rarr;: back / forward 5 seconds</p>
       <div class="audio-speed-row">
         <label class="field-label" for="playback-speed">Playback speed</label>
         <select id="playback-speed" class="carbon-input audio-speed">
@@ -2574,6 +2581,39 @@
       audio.playbackRate = parseFloat(speed.value);
       speed.addEventListener('change', function() {
         audio.playbackRate = parseFloat(speed.value);
+      });
+    })();
+
+    // Keyboard shortcuts: Space = play/pause, Left/Right = back/forward 5 seconds
+    (function initAudioKeys() {
+      var audio = document.getElementById('chapter-audio');
+      var speed = document.getElementById('playback-speed');
+      if (!audio) return;
+      var SEEK_SECONDS = 5;
+
+      if (speed) {
+        speed.addEventListener('change', function() { speed.blur(); });
+      }
+
+      document.addEventListener('keydown', function(e) {
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+        var t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+
+        if (e.code === 'Space' || e.key === ' ') {
+          if (e.repeat) { e.preventDefault(); return; }
+          e.preventDefault();
+          if (audio.paused) {
+            audio.play().catch(function() {});
+          } else {
+            audio.pause();
+          }
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          var delta = e.key === 'ArrowLeft' ? -SEEK_SECONDS : SEEK_SECONDS;
+          var max = isFinite(audio.duration) ? audio.duration : Infinity;
+          audio.currentTime = Math.min(Math.max(audio.currentTime + delta, 0), max);
+        }
       });
     })();
 
