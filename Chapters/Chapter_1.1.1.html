@@ -847,7 +847,7 @@
       <audio id="chapter-audio" controls preload="metadata" src="Chapter_1.1.1.mp3">
         Your browser does not support the audio element.
       </audio>
-      <p class="audio-hint">Space: play / pause &middot; &larr; / &rarr;: back / forward 5 seconds</p>
+      <p class="audio-hint">Space: play / pause &middot; &larr; / &rarr;: &plusmn;5 seconds &middot; X: faster &middot; Z: 1&times; speed</p>
       <div class="audio-speed-row">
         <label class="field-label" for="playback-speed">Playback speed</label>
         <select id="playback-speed" class="carbon-input audio-speed">
@@ -2595,6 +2595,13 @@
         speed.addEventListener('change', function() { speed.blur(); });
       }
 
+      var SPEED_STEPS = [1, 1.5, 2];
+
+      function setSpeed(rate) {
+        audio.playbackRate = rate;
+        if (speed) speed.value = String(rate);
+      }
+
       document.addEventListener('keydown', function(e) {
         if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
         var t = e.target;
@@ -2608,6 +2615,19 @@
           } else {
             audio.pause();
           }
+        } else if (e.key === 'x' || e.key === 'X') {
+          e.preventDefault();
+          if (e.repeat) return;
+          var current = audio.playbackRate;
+          var next = SPEED_STEPS[SPEED_STEPS.length - 1];
+          for (var i = 0; i < SPEED_STEPS.length; i++) {
+            if (SPEED_STEPS[i] > current + 0.001) { next = SPEED_STEPS[i]; break; }
+          }
+          setSpeed(next);
+        } else if (e.key === 'z' || e.key === 'Z') {
+          e.preventDefault();
+          if (e.repeat) return;
+          setSpeed(1);
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
           e.preventDefault();
           var delta = e.key === 'ArrowLeft' ? -SEEK_SECONDS : SEEK_SECONDS;
@@ -2615,6 +2635,51 @@
           audio.currentTime = Math.min(Math.max(audio.currentTime + delta, 0), max);
         }
       });
+    })();
+
+    // Remember last played position in this browser
+    (function initResume() {
+      var audio = document.getElementById('chapter-audio');
+      if (!audio) return;
+      var KEY = 'aws-genai:chapter-1.1.1:position';
+      var lastSave = 0;
+
+      function readSaved() {
+        try { return parseFloat(localStorage.getItem(KEY)) || 0; } catch (err) { return 0; }
+      }
+
+      function save(force) {
+        var now = Date.now();
+        if (!force && now - lastSave < 3000) return;
+        lastSave = now;
+        try {
+          var t = audio.currentTime;
+          var d = audio.duration;
+          if (!isFinite(d) || t < 2 || t > d - 5) {
+            localStorage.removeItem(KEY);
+          } else {
+            localStorage.setItem(KEY, String(t));
+          }
+        } catch (err) { /* storage unavailable: ignore */ }
+      }
+
+      function restore() {
+        var saved = readSaved();
+        var d = audio.duration;
+        if (saved > 0 && isFinite(d) && saved < d - 5) {
+          audio.currentTime = saved;
+        }
+      }
+
+      if (audio.readyState >= 1) {
+        restore();
+      } else {
+        audio.addEventListener('loadedmetadata', restore);
+      }
+      audio.addEventListener('timeupdate', function() { save(false); });
+      audio.addEventListener('pause', function() { save(true); });
+      audio.addEventListener('ended', function() { save(true); });
+      window.addEventListener('pagehide', function() { save(true); });
     })();
 
     // Active Side-Nav Highlight on Scroll
