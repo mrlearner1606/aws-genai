@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="claude:search" content="AWS AIP-C01 chapter 1.1.2 Developing Proof-of-Concept Implementations, GenAI PoC, playground, notebook, thin API, Bedrock, SageMaker, API Gateway, Lambda, CloudWatch, ticket summarization">
+<title>Chapter 1.1.2 - Developing Proof-of-Concept Implementations (AIP-C01)</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #1c1f24; color: #d6dae0; max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem 3rem; line-height: 1.65; font-size: 1.02rem; }
+  .label { color: #8d96a0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; margin: 0; }
+  h1 { font-size: 1.75rem; margin: 0.25rem 0 0.25rem; color: #e4e7eb; }
+  .meta { color: #8d96a0; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  h2 { font-size: 1.25rem; color: #e4e7eb; border-bottom: 1px solid #343a42; padding-bottom: 0.3rem; margin-top: 2.25rem; }
+  h3 { font-size: 1.02rem; color: #c9ced5; margin: 1.25rem 0 0.25rem; }
+  p, li { color: #d6dae0; }
+  ul, ol { padding-left: 1.3rem; }
+  li { margin: 0.25rem 0; }
+  strong { color: #eef0f3; }
+  code { background: #2a2f36; padding: 0.05rem 0.35rem; border-radius: 4px; font-size: 0.92em; }
+  table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.95rem; }
+  th, td { border: 1px solid #343a42; padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: #262b32; color: #e4e7eb; }
+  .box { background: #23282e; border: 1px solid #3a4149; border-left: 4px solid #7fa8d1; border-radius: 6px; padding: 1rem 1.2rem; margin: 1.25rem 0; }
+  .box h3 { margin-top: 0; color: #e4e7eb; }
+  .trap { border-left-color: #c98f7a; }
+  .cite { color: #8d96a0; font-size: 0.88rem; }
+  .footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #343a42; color: #8d96a0; font-size: 0.88rem; }
+</style>
+</head>
+<body>
+
+<p class="label">AWS Certified GenAI Developer Professional (AIP-C01) &middot; Domain 1 &middot; Chapter 1.1</p>
+<h1>1.1.2 Developing Proof-of-Concept Implementations</h1>
+<p class="meta">Source: Book, chapter 1.1.2, PDF pages 61&ndash;67 (printed pages 60&ndash;66). Tutorials Dojo Study Guide &amp; Cheat Sheets.</p>
+
+<div class="box">
+  <h3>Ready reckoner</h3>
+  <ul>
+    <li><strong>PoC first, production later.</strong> Build a small test to check your assumptions before full deployment.</li>
+    <li><strong>A PoC answers five questions:</strong> does the model understand my domain, is accuracy good enough without fine-tuning, is latency acceptable, what is the cost per request, does RAG beat direct prompting.</li>
+    <li><strong>A good PoC is:</strong> focused (one use case), fast (hours or days), measurable (quality, latency, cost), disposable (code can be replaced).</li>
+    <li><strong>Three levels:</strong> Playground-only (Bedrock console) &rarr; Notebook-based (SDK, logs, metrics) &rarr; Thin API (API Gateway + Lambda + Bedrock, with CloudWatch).</li>
+    <li><strong>You don't need all three</strong>, but go through at least one before committing to a full design.</li>
+  </ul>
+</div>
+
+<h2>Concepts</h2>
+<p>Even with a solid architecture on paper, you should <strong>not</strong> move straight to full-scale deployment. The next step is a <strong>technical proof of concept (PoC)</strong> to validate your assumptions.</p>
+
+<h3>Questions a GenAI PoC should answer</h3>
+<ul>
+  <li>Does this model understand our domain (for example healthcare, finance, legal)?</li>
+  <li>Are the responses accurate enough <strong>without fine-tuning</strong>?</li>
+  <li>What is the <strong>latency</strong> per request? Is it acceptable for the user experience?</li>
+  <li>What is the expected <strong>cost per request</strong>, and does that work at our projected scale?</li>
+  <li>Does a <strong>RAG</strong> approach noticeably improve answer quality compared to direct prompting?</li>
+</ul>
+
+<h3>What a good PoC looks like</h3>
+<table>
+  <tr><th>Trait</th><th>Meaning</th></tr>
+  <tr><td><strong>Focused</strong></td><td>One core use case, not the whole product.</td></tr>
+  <tr><td><strong>Fast to build</strong></td><td>Hours or days, not months.</td></tr>
+  <tr><td><strong>Measurable</strong></td><td>A few clear metrics: quality ratings, latency, approximate cost.</td></tr>
+  <tr><td><strong>Disposable</strong></td><td>It is fine if the PoC code is replaced by a more robust build later.</td></tr>
+</table>
+<p>The exam may not ask you to write code. It will expect you to choose steps that look like a sensible PoC process, not a jump to production.</p>
+
+<h2>Three levels of PoC</h2>
+<ol>
+  <li>
+    <strong>Playground-only PoC.</strong> You experiment in the Amazon Bedrock console playground. You try different models and prompts with sample data. Use it to see quickly whether an FM is even a candidate for your problem.
+  </li>
+  <li>
+    <strong>Notebook-based PoC.</strong> You use a notebook (Amazon SageMaker or a local notebook with AWS credentials). You load sample data from S3 or local files, call Bedrock through the SDK, and log responses, latency and token usage. You may rate outputs by hand or compute simple quality metrics.
+  </li>
+  <li>
+    <strong>Thin API PoC.</strong> You expose a basic API with API Gateway + Lambda that forwards calls to Bedrock. This simulates how front-end teams or other systems will call your future GenAI backend. Add CloudWatch metrics and basic logging to see behaviour under light traffic.
+  </li>
+</ol>
+<p>You don't need all three for every project. Going through at least one before committing to a full design is good practice.</p>
+
+<h2>Services used in a PoC</h2>
+<ul>
+  <li><strong>Amazon Bedrock:</strong> main service for invoking FMs and embeddings.</li>
+  <li><strong>Amazon S3:</strong> stores sample documents, prompts and logs.</li>
+  <li><strong>SageMaker notebooks</strong> (or another notebook environment): run experiments in code.</li>
+  <li><strong>AWS SDKs</strong> (for example boto3 for Python): call Bedrock from code.</li>
+  <li><strong>AWS Lambda and API Gateway:</strong> build a simple GenAI API prototype.</li>
+  <li><strong>Amazon CloudWatch:</strong> collect latency, error rates and custom metrics early.</li>
+</ul>
+<p>If the PoC tests RAG, you may also need a small vector store: OpenSearch Service, Aurora pgvector, or Knowledge Bases.</p>
+
+<h2>Worked example: ticket summarization PoC</h2>
+<p>A support team has thousands of customer tickets and wants to know whether an FM can write useful short summaries. A practical PoC:</p>
+<ol>
+  <li>Save 20&ndash;50 anonymised ticket examples to an S3 bucket as text or JSON.</li>
+  <li>In a notebook, read each ticket and call a Bedrock FM with a prompt such as: <em>"Summarize the following support ticket in 2&ndash;3 sentences, focusing on the core issue and requested outcome."</em> Record the response, latency and token usage for each call.</li>
+  <li>Review the summaries by hand and rate each one from 1 to 5 for accuracy, completeness and clarity.</li>
+  <li>Calculate the average rating, the average latency, and the approximate cost per 1,000 tickets at the model's price.</li>
+  <li>Decide: is quality acceptable? Do you need to adjust prompts or try other models? Do you need RAG, for example by adding internal knowledge as context?</li>
+</ol>
+<p>The book notes that a PoC like this can usually be built in a short time and gives concrete evidence to stakeholders.</p>
+
+<h2>Console views in the book (PDF 64&ndash;67)</h2>
+<p>The book shows three screens: the Bedrock playground (choose a model, set a system prompt and max output tokens, run a request, and use Compare Mode to test two models on one prompt); a SageMaker AI notebook instance (<code>ml.t3.medium</code>, Amazon Linux 2, Jupyter Lab 4, with an IAM role for S3 access and no API keys to manage); and the CloudWatch metric graph for the model you called (<code>InputTokenCount</code>, <code>OutputTokenCount</code>, <code>InvocationLatency</code>, <code>Invocations</code>). The CloudWatch view is where you watch token counts (your cost) and latency (user experience).</p>
+
+<div class="box trap">
+  <h3>How to spot it in an exam question</h3>
+  <ul>
+    <li><strong>Trap: jumping to full production</strong> or a big rebuild before testing anything. The book wants a PoC first.</li>
+    <li><strong>Trap: a PoC that covers the whole product.</strong> It should be one core use case.</li>
+    <li><strong>Trap: measuring quality only.</strong> The book's checklist also includes latency and cost per request.</li>
+    <li><strong>Trap: assuming fine-tuning is needed first.</strong> The PoC question is whether accuracy is good enough <em>without</em> fine-tuning.</li>
+    <li><strong>Trap: treating PoC code as production code.</strong> PoC code is disposable by design.</li>
+    <li><strong>Pick the right level:</strong> quick model check = playground; measure tokens and latency in code = notebook; test how other systems will call it = thin API.</li>
+  </ul>
+</div>
+
+<div class="footer">
+  <p class="cite">Book, chapter 1.1.2, Developing Proof-of-Concept Implementations, PDF pages 61&ndash;67 (printed pages 60&ndash;66). Concepts and the three levels: PDF 61&ndash;62. Services: PDF 62. Ticket example: PDF 63. Console views: PDF 64&ndash;67. Exam traps are a study summary drawn from the book's points.</p>
+</div>
+
+</body>
+</html>
